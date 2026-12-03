@@ -124,6 +124,22 @@ def validate_meta(meta, wid, workdir):
         t = meta["tags"]
         if not isinstance(t, list) or not all(isinstance(x, str) for x in t):
             bad("tags 须为字符串数组")
+    if "links" in meta:
+        lk = meta["links"]
+        ok = isinstance(lk, list) and len(lk) <= 3
+        if ok:
+            for x in lk:
+                if not isinstance(x, dict):
+                    ok = False
+                    break
+                u = x.get("url")
+                p = urlparse(u) if isinstance(u, str) else None
+                if not (isinstance(x.get("label"), str) and x["label"].strip()
+                        and p and p.scheme in ("http", "https") and p.netloc):
+                    ok = False
+                    break
+        if not ok:
+            bad("links 须为不超过 3 项的 {label, url(http(s))} 数组")
     for flag in ("draft", "demo"):
         if flag in meta and not isinstance(meta[flag], bool):
             bad("{} 须为布尔值".format(flag))
@@ -258,8 +274,8 @@ def _wrap_title(title, max_units, max_lines=3):
     return lines
 
 
-def make_cover_svg(title, index):
-    """无 thumbnail 时生成 800×800 flat 色块封面；色板按发布序号轮换。"""
+def make_cover_svg(title, index, summary=""):
+    """无 thumbnail 时生成 800×800 flat 色块封面；色板按发布序号轮换；含简介。"""
     bg, fg = PAIRS[index % len(PAIRS)]
     avail = 800 - 96
     units = sum(_char_units(c) for c in title)
@@ -272,7 +288,10 @@ def make_cover_svg(title, index):
         size = 56
         lines = _wrap_title(title, avail / size, 3)
     lh = size * 1.3
-    top = (800 - lh * len(lines)) / 2
+    sum_lines = _wrap_title(summary, avail / 30, 3) if summary else []
+    sum_lh = 30 * 1.4
+    total = lh * len(lines) + (24 + sum_lh * len(sum_lines) if sum_lines else 0)
+    top = (800 - total) / 2
     texts = []
     for i, ln in enumerate(lines):
         y = top + lh * i + size * 0.95
@@ -280,6 +299,14 @@ def make_cover_svg(title, index):
             '  <text x="400" y="{:.1f}" text-anchor="middle" font-family="{}" '
             'font-size="{}" font-weight="600" fill="{}">{}</text>'.format(
                 y, FONT_STACK, size, fg, esc(ln)
+            )
+        )
+    for i, ln in enumerate(sum_lines):
+        y = top + lh * len(lines) + 24 + sum_lh * i + 30 * 0.95
+        texts.append(
+            '  <text x="400" y="{:.1f}" text-anchor="middle" font-family="{}" '
+            'font-size="30" fill="{}" opacity="0.8">{}</text>'.format(
+                y, FONT_STACK, fg, esc(ln)
             )
         )
     return (
@@ -346,6 +373,15 @@ def card_html(work, media_src, config):
         spans.append("示例")
     spans.append(meta["date"][:7])
     meta_row = "".join("<span>{}</span>".format(esc(s)) for s in spans)
+    links = meta.get("links") or []
+    links_row = ""
+    if links:
+        links_row = '    <p class="tile__row tile__row--links">{}</p>\n'.format(
+            "".join(
+                '<a href="{}" target="_blank" rel="noopener">{}</a>'.format(esc(x["url"]), esc(x["label"]))
+                for x in links
+            )
+        )
     return (
         '<article class="tile" data-level="{level}" data-type="{type}" data-demo="{demo}"\n'
         '         data-search="{search}">\n'
@@ -356,6 +392,8 @@ def card_html(work, media_src, config):
         '    <p class="tile__row tile__row--meta">{meta_row}</p>\n'
         '    <p class="tile__row tile__row--sub"><span>{date}</span><span>DSH 制作</span></p>\n'
         '    <p class="tile__row tile__row--author">{authors}</p>\n'
+        '    <p class="tile__row tile__row--summary">{summary}</p>\n'
+        "{links_row}"
         "  </div>\n"
         "</article>".format(
             level=esc(meta["level"]),
@@ -370,6 +408,8 @@ def card_html(work, media_src, config):
             meta_row=meta_row,
             date=esc(meta["date"]),
             authors=esc("、".join(meta["authors"])),
+            summary=esc(meta["summary"]),
+            links_row=links_row,
         )
     )
 
@@ -389,7 +429,7 @@ def process_work(work, out, config, viewer_tpl):
         if thumb:
             media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
         else:
-            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"]), encoding="utf-8")
+            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], meta.get("summary", "")), encoding="utf-8")
             media = "works/{}/cover.svg".format(wid)
         url = "works/{}/".format(wid) if wtype == "html" else "works/{}/view.html".format(wid)
     else:  # link：不复制目录；仅缩略图或生成封面需要落盘
@@ -400,7 +440,7 @@ def process_work(work, out, config, viewer_tpl):
             media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
         else:
             dest.mkdir(parents=True, exist_ok=True)
-            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"]), encoding="utf-8")
+            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], meta.get("summary", "")), encoding="utf-8")
             media = "works/{}/cover.svg".format(wid)
         url = work["entry"]
 

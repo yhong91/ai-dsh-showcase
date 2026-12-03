@@ -407,6 +407,26 @@ a {
   overflow-wrap: anywhere;
 }
 
+.tile__row--summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-block-start: 2px;
+  line-height: 1.4;
+}
+
+.tile__row--links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-block-start: 2px;
+}
+
+.tile__row--links a {
+  color: inherit;
+}
+
 .tile--call {
   grid-column: span 2;
   justify-content: center;

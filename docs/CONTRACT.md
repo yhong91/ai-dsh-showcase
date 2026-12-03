@@ -22,13 +22,13 @@
 ## works/<id>/meta.json
 
 - 必填：`title`、`authors`（字符串数组，仅姓名）、`level`（undergrad|grad）、`type`（html|file|link）、`date`（YYYY-MM-DD）、`summary`（≤60 字）、`consent`（bool）
-- 可选：`tags`（数组）、`entry`、`thumbnail`（目录内相对路径）、`draft`（默认 false）、`demo`（默认 false）
+- 可选：`tags`（数组）、`entry`、`thumbnail`（目录内相对路径）、`links`（≤3 项 {label, url(http(s))}，卡片显示为关联链接，如项目仓库）、`draft`（默认 false）、`demo`（默认 false）
 - `id` = 目录名，限 `[a-z0-9-]`
 - `consent != true` 或 `draft == true` → 不发布，build 跳过并打印提示
 - html：`entry` 默认 `index.html`，须存在；整目录原样复制到 `_site/works/<id>/`
 - file：`entry` 必填且为目录内文件；复制目录并由 `site/viewer.html` 生成 `_site/works/<id>/view.html`
 - link：`entry` 必填 http(s) URL；不复制目录；卡片直接外链
-- thumbnail 存在则随目录复制；缺失时 build 生成 `_site/works/<id>/cover.svg`：flat 色块 + 标题文字（色板轮换，见下），800×800
+- thumbnail 存在则随目录复制；缺失时 build 生成 `_site/works/<id>/cover.svg`：flat 色块 + 标题文字 + summary 简介（色板轮换，见下），800×800
 
 ## scripts/build.py
 
@@ -57,6 +57,8 @@
     <p class="tile__row tile__row--meta"><span>本科</span><span>网页</span><span>示例</span><span>2026-12</span></p>
     <p class="tile__row tile__row--sub"><span>2026-12-03</span><span>DSH 制作</span></p>
     <p class="tile__row tile__row--author">示例作品</p>
+    <p class="tile__row tile__row--summary">一句话简介（line-clamp 2）</p>
+    <p class="tile__row tile__row--links"><a …>关联链接</a>…</p>  <!-- 仅 meta.links 存在时 -->
   </div>
 </article>
 ```
