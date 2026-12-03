@@ -17,7 +17,7 @@
 
 ## site.config.json（lead 已写，只读）
 
-字段：siteTitle、tagline、term、teacher、teacherUrl、repoUrl、levels{undergrad,grad:{label,course}}、types{html,file,link:{label}}。见仓库根文件。
+字段：siteTitle、tagline、term、teacher、teacherUrl、repoUrl、levels{undergrad,grad:{label,course}}、types{html,file,link:{label}}。见仓库根文件。course 统一为「AI Introduction（人工智能概论）」（2026-12-03 用户确认）；undergrad/grad 为层次而非两门课。学生提交详细指南见 `docs/SUBMISSION.md`（lead 维护）。
 
 ## works/<id>/meta.json
 

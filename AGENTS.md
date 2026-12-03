@@ -7,6 +7,8 @@
 - 接口契约：`docs/CONTRACT.md` —— 写 scope 表、`works/<id>/meta.json` 字段、构建流程、模板槽、卡片 HTML 与设计 token 都在契约里定义；实现前必读。
 - 设计依据：`.taste-skill/notes.md`（文案 deck 全文）与 `.taste-skill/direction.json`（方向单）。该目录为本地参考，**不入库**。
 - 设计规则：`design-taste-frontend` skill（house rules）。
+- 提交指南：`docs/SUBMISSION.md`（学生-facing 详细版：DSH/网页/gh CLI 三路线、meta 示例、CI 对照、撤下）；README 放摘要与链接。
+- 课程名对外统一为 `AI Introduction（人工智能概论）`（2026-12-03 用户确认）；本科/硕士是同一门课的两个层次，不再并列两个课程名。
 
 ## 写 scope（互不重叠）
 

@@ -1,6 +1,6 @@
 # DSH 作业展 · ai-dsh-showcase
 
-人工智能导论课学生的作业展：本科《人工智能概论》与硕士《AI Introduction》的学生用 DeepSeek Harness（DSH）完成课程作业，经本人同意后仅署名姓名，在静态画廊中公开展出。任课教师：洪洋。
+AI Introduction（人工智能概论）课学生的作业展：本科与硕士两个层次的学生用 DeepSeek Harness（DSH）完成课程作业，经本人同意后仅署名姓名，在静态画廊中公开展出。任课教师：洪洋。
 
 **站点地址**：<https://yhong91.github.io/ai-dsh-showcase/>
 **GitHub 仓库**：<https://github.com/yhong91/ai-dsh-showcase>
@@ -33,6 +33,8 @@
    - **DSH / 命令行**：让你的 DSH 运行 `python3 scripts/submit.py <作品目录> --agree-consent`（需已登录 gh）；脚本自动校验、fork、推送并建 PR。
 5. CI 自动检查：PR 只新增 `works/` 下目录、`meta.json` 校验通过且 `consent: true`。
 6. 教师核对同意与内容后合并，站点自动构建发布。
+
+**详细分步指南**（DSH 一键 / 网页上传 / gh CLI 三条路线、meta.json 示例、CI 失败对照、修改与撤下）：[docs/SUBMISSION.md](docs/SUBMISSION.md)。
 
 网络条件不便使用 GitHub 时，联系任课教师协助登记。
 
@@ -75,5 +77,6 @@ python3 scripts/build.py
 | `assets/` | 站点图片与来源登记（`credits.json`） |
 | `site.config.json` | 站点配置（标题、课程、教师等） |
 | `docs/CONTRACT.md` | 接口契约：目录、meta 格式与构建规则 |
+| `docs/SUBMISSION.md` | 学生提交详细指南（三条路线、示例、CI 对照、撤下） |
 | `.github/workflows/` | GitHub Pages 自动部署 |
 | `.taste-skill/` | 设计方向与文案笔记（本地参考，不入库） |
