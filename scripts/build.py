@@ -319,8 +319,8 @@ def make_cover_svg(title, index, identity=""):
 
 
 def cover_identity(meta, config):
-    """封面身份行：作者·层次。"""
-    return "{} · {}".format("、".join(meta["authors"]), config["levels"][meta["level"]]["label"])
+    """封面身份行：作者。"""
+    return "、".join(meta["authors"])
 
 
 def viewer_kind(entry):
@@ -396,7 +396,6 @@ def card_html(work, media_src, config):
         "  </a>\n"
         '  <div class="tile__strip" data-pair="{pair}">\n'
         '    <p class="tile__row tile__row--meta">{meta_row}</p>\n'
-        '    <p class="tile__row tile__row--sub"><span>{date}</span><span>DSH 制作</span></p>\n'
         '    <p class="tile__row tile__row--author">{authors}</p>\n'
         '    <p class="tile__row tile__row--summary">{summary}</p>\n'
         "{links_row}"

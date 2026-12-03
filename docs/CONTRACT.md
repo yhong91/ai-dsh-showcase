@@ -55,7 +55,6 @@
   </a>
   <div class="tile__strip" data-pair="0">
     <p class="tile__row tile__row--meta"><span>本科</span><span>网页</span><span>示例</span><span>2026-12</span></p>
-    <p class="tile__row tile__row--sub"><span>2026-12-03</span><span>DSH 制作</span></p>
     <p class="tile__row tile__row--author">示例作品</p>
     <p class="tile__row tile__row--summary">一句话简介（line-clamp 2）</p>
     <p class="tile__row tile__row--links"><a …>关联链接</a>…</p>  <!-- 仅 meta.links 存在时 -->

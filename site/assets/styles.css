@@ -396,7 +396,7 @@ a {
   --strip-ink: var(--ink);
 }
 
-.tile__row--meta, .tile__row--sub {
+.tile__row--meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -482,6 +482,7 @@ a {
 .receipt {
   --receipt-pad: clamp(20px, 3vw, 40px);
   grid-column: 7 / 12;
+  align-self: start;
   inline-size: min(100%, 480px);
   padding: 28px var(--receipt-pad) 16px;
   background: var(--bg);
@@ -797,10 +798,6 @@ a {
   .tile__row--meta {
     display: grid;
     grid-template-columns: repeat(2, max-content);
-  }
-
-  .tile__row--sub {
-    display: none;
   }
 
   .tile--call {
