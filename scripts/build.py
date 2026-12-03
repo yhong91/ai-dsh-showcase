@@ -46,9 +46,12 @@ FONT_STACK = "'Zilla Slab','Noto Serif SC','Songti SC','SimSun',serif"
 
 CALL_CARD = """<article class="tile tile--call" data-level="all" data-type="call">
   <div class="tile__call">
-    <p class="tile__call-title">下一件作品是你的</p>
-    <p>用 DSH 完成作业后，按提交指南打包发给老师。审核与同意之后，它会署名挂在这里。</p>
-    <a class="tile__call-link" href="#how">看提交指南</a>
+    <div class="tile__call-text">
+      <p class="tile__call-title">下一件作品是你的</p>
+      <p>用 DSH 完成作业后，按提交指南打包发给老师。审核与同意之后，它会署名挂在这里。</p>
+      <a class="tile__call-link" href="#how">看提交指南</a>
+    </div>
+    <img class="tile__call-img" src="assets/img/electronic-module-powers-samas-punched-card-computer.jpg" alt="Powers-Samas 穿孔卡片计算机的电子模块，1960 年代" width="1936" height="1283" loading="lazy">
   </div>
 </article>"""
 

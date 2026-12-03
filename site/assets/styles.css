@@ -436,11 +436,29 @@ a {
   color: var(--field-1-ink);
 }
 
+.gallery__tiles:not(:has(.tile:not(.tile--call))) .tile--call {
+  grid-column: 1 / -1;
+  min-block-size: 320px;
+}
+
 .tile__call-title {
   font-size: var(--step-lead);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.025em;
+}
+
+.tile__call {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+}
+
+.tile__call-img {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }
 
 .tile__call p {
@@ -802,6 +820,10 @@ a {
 
   .tile--call {
     min-block-size: 210px;
+  }
+
+  .tile__call {
+    grid-template-columns: 1fr;
   }
 
   .how {
