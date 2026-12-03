@@ -1,0 +1,12 @@
+{
+  "title": "CI 自检示例（不合并）",
+  "authors": ["自检"],
+  "level": "undergrad",
+  "type": "html",
+  "date": "2026-12-03",
+  "summary": "提交链路 CI 自检，验证后立即关闭，不合并。",
+  "tags": ["自检"],
+  "consent": true,
+  "demo": true,
+  "entry": "index.html"
+}
