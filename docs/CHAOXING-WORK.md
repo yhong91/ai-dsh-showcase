@@ -9,7 +9,7 @@
 
 把你在 DSH（DeepSeek Harness）里完成的课程作业整理成一个**作品目录**：目录名即 id（小写字母/数字/连字符，建议 2026f-姓名拼音-主题），内含 meta.json 与作品文件。
 
-meta.json 必填：title（标题）、authors（仅姓名数组）、level（undergrad 本科 / grad 硕士）、type（html 网页 / file 单文件 / link 外链）、date（YYYY-MM-DD）、summary（≤60 字，会显示在作品卡片上作为项目介绍）、consent（true 才发布）。可选：tags、entry、thumbnail、links（关联仓库等链接，≤3 项）、draft。
+meta.json 必填：title（标题）、authors（仅姓名数组）、level（undergrad 本科 / grad 硕士）、type（html 网页 / file 单文件 / link 外链）、date（YYYY-MM-DD）、summary（≤60 字，写作品本身，会显示在作品卡片上作为项目介绍）、consent（true 才发布）。可选：tags、entry、thumbnail、links（关联仓库等链接，≤3 项）、draft。
 
 三种类型：html = 自包含网页目录（index.html + 相对路径资源）；file = PDF/图片等单文件；link = 你自己仓库或页面的 URL。
 

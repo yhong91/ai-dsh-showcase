@@ -257,14 +257,15 @@ def _char_units(ch):
 
 
 def _wrap_title(title, max_units, max_lines=3):
+    tokens = re.findall(r"[A-Za-z0-9]+|.", title)  # 西文单词整块换行，避免拆断 DSH 等
     lines, cur, width = [], "", 0.0
-    for ch in title:
-        u = _char_units(ch)
+    for tk in tokens:
+        u = sum(_char_units(c) for c in tk)
         if width + u > max_units and cur:
             lines.append(cur)
-            cur, width = ch, u
+            cur, width = tk, u
         else:
-            cur += ch
+            cur += tk
             width += u
     if cur:
         lines.append(cur)
@@ -274,8 +275,8 @@ def _wrap_title(title, max_units, max_lines=3):
     return lines
 
 
-def make_cover_svg(title, index, summary=""):
-    """无 thumbnail 时生成 800×800 flat 色块封面；色板按发布序号轮换；含简介。"""
+def make_cover_svg(title, index, identity=""):
+    """无 thumbnail 时生成 800×800 flat 色块封面；色板按发布序号轮换；含作品身份（作者·层次）。"""
     bg, fg = PAIRS[index % len(PAIRS)]
     avail = 800 - 96
     units = sum(_char_units(c) for c in title)
@@ -288,9 +289,9 @@ def make_cover_svg(title, index, summary=""):
         size = 56
         lines = _wrap_title(title, avail / size, 3)
     lh = size * 1.3
-    sum_lines = _wrap_title(summary, avail / 30, 3) if summary else []
-    sum_lh = 30 * 1.4
-    total = lh * len(lines) + (24 + sum_lh * len(sum_lines) if sum_lines else 0)
+    id_lines = _wrap_title(identity, avail / 30, 2) if identity else []
+    id_lh = 30 * 1.4
+    total = lh * len(lines) + (24 + id_lh * len(id_lines) if id_lines else 0)
     top = (800 - total) / 2
     texts = []
     for i, ln in enumerate(lines):
@@ -301,8 +302,8 @@ def make_cover_svg(title, index, summary=""):
                 y, FONT_STACK, size, fg, esc(ln)
             )
         )
-    for i, ln in enumerate(sum_lines):
-        y = top + lh * len(lines) + 24 + sum_lh * i + 30 * 0.95
+    for i, ln in enumerate(id_lines):
+        y = top + lh * len(lines) + 24 + id_lh * i + 30 * 0.95
         texts.append(
             '  <text x="400" y="{:.1f}" text-anchor="middle" font-family="{}" '
             'font-size="30" fill="{}" opacity="0.8">{}</text>'.format(
@@ -315,6 +316,11 @@ def make_cover_svg(title, index, summary=""):
         '  <rect width="800" height="800" fill="{}"/>\n'
         "{}\n</svg>\n".format(esc(title), bg, "\n".join(texts))
     )
+
+
+def cover_identity(meta, config):
+    """封面身份行：作者·层次。"""
+    return "{} · {}".format("、".join(meta["authors"]), config["levels"][meta["level"]]["label"])
 
 
 def viewer_kind(entry):
@@ -429,7 +435,7 @@ def process_work(work, out, config, viewer_tpl):
         if thumb:
             media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
         else:
-            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], meta.get("summary", "")), encoding="utf-8")
+            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
             media = "works/{}/cover.svg".format(wid)
         url = "works/{}/".format(wid) if wtype == "html" else "works/{}/view.html".format(wid)
     else:  # link：不复制目录；仅缩略图或生成封面需要落盘
@@ -440,7 +446,7 @@ def process_work(work, out, config, viewer_tpl):
             media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
         else:
             dest.mkdir(parents=True, exist_ok=True)
-            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], meta.get("summary", "")), encoding="utf-8")
+            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
             media = "works/{}/cover.svg".format(wid)
         url = work["entry"]
 

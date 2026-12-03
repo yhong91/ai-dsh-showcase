@@ -61,6 +61,8 @@ python3 scripts/build.py
 
 只走 GitHub Actions（`.github/workflows/pages.yml`）：push 到 `main` 自动构建发布。不要手动部署，不要提交 `_site/` 到仓库。
 
+- **push 须逐批确认**（2026-12-03 用户规则）：本地修改与本地 commit 后，先向用户展示预览/diff；用户明确确认该批后才 `git push`。「用户提出修改」不等于授权发布；提问/诊断类请求只做评估与本地草案。
+
 ## 改契约
 
 修改 `docs/CONTRACT.md` 时，必须同步 `scripts/build.py` 与模板（`site/index.html`、`site/viewer.html`）中受影响的实现，保证契约与实现一致。

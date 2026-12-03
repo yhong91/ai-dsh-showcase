@@ -28,7 +28,7 @@
 - html：`entry` 默认 `index.html`，须存在；整目录原样复制到 `_site/works/<id>/`
 - file：`entry` 必填且为目录内文件；复制目录并由 `site/viewer.html` 生成 `_site/works/<id>/view.html`
 - link：`entry` 必填 http(s) URL；不复制目录；卡片直接外链
-- thumbnail 存在则随目录复制；缺失时 build 生成 `_site/works/<id>/cover.svg`：flat 色块 + 标题文字 + summary 简介（色板轮换，见下），800×800
+- thumbnail 存在则随目录复制；缺失时 build 生成 `_site/works/<id>/cover.svg`：flat 色块 + 标题 + 作者·层次身份行（**不含 summary**；summary 只出现在卡片介绍行），色板轮换，800×800
 
 ## scripts/build.py
 

@@ -4,7 +4,7 @@
   "level": "undergrad",
   "type": "html",
   "date": "2026-12-03",
-  "summary": "四段对话，判断哪段出自机器。示例作品，演示网页型作业格式。",
+  "summary": "四段对话判断人机的交互页，附图灵测试（1950，模仿游戏）背景解释。",
   "tags": ["示例", "交互", "传统AI"],
   "consent": true,
   "demo": true,
