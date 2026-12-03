@@ -1,0 +1,13 @@
+{
+  "title": "我的 DeepSeek Harness（示例）",
+  "authors": ["示例作品"],
+  "level": "undergrad",
+  "type": "html",
+  "date": "2026-12-03",
+  "summary": "示例介绍页：配置清单、自制记忆卡片插件与一次实际使用。",
+  "tags": ["示例", "介绍页"],
+  "consent": true,
+  "demo": true,
+  "entry": "index.html",
+  "thumbnail": "thumb.png"
+}

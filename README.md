@@ -1,6 +1,15 @@
-# DSH 作业展 · ai-dsh-showcase
+# 「我的 DeepSeek Harness」作品展 · ai-dsh-showcase
 
-AI Introduction（人工智能概论）课学生的作业展：本科与硕士两个层次的学生用 DeepSeek Harness（DSH）完成课程作业，经本人同意后仅署名姓名，在静态画廊中公开展出。任课教师：洪洋。
+AI Introduction（人工智能概论）课作业展：学生定制自己的 DeepSeek Harness（插件/技能/MCP + 至少一个自制插件），并做一份断网可开的自包含介绍页；经本人同意后仅署名姓名，在静态画廊中公开展出。任课教师：洪洋。
+
+## 作业与设计目标
+
+作业名：**我的 DeepSeek Harness**（本科与硕士同核心；硕士另加课堂介绍）。
+
+1. 会定制与扩展 AI 智能体：按需求选插件/技能/MCP，能用创造模式做出自己的插件
+2. 会验证与迭代：测试自制插件、记录问题与调整；不要求独立手写代码
+3. 会公开表达：断网可开的自包含介绍页（设计计入评分）；硕士加课堂介绍
+4. 诚实与隐私：不含凭据/私人对话，未完成功能如实说明；公开展出仅姓名
 
 **站点地址**：<https://yhong91.github.io/ai-dsh-showcase/>
 **GitHub 仓库**：<https://github.com/yhong91/ai-dsh-showcase>

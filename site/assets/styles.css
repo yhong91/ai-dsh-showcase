@@ -189,7 +189,7 @@ a {
   display: contents;
 }
 
-.programme__season {
+.programme__kind {
   white-space: nowrap;
 }
 
@@ -735,7 +735,7 @@ a {
     display: grid;
     justify-content: start;
     gap: 0.1em;
-    font-size: clamp(2rem, 9vw, 2.375rem);
+    font-size: clamp(1.5rem, 7vw, 1.75rem);
   }
 
   .programme__name {

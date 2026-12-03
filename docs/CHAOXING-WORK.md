@@ -1,4 +1,4 @@
-# 学习通作业正文源文 · DSH 作业展：用 PR 提交你的作品
+# 学习通作业正文源文 · 「我的 DeepSeek Harness」：用 PR 提交你的作品
 
 > 本文件是学习通作业说明的**平台适配源文**（课程：AI Introduction（人工智能概论），本科与硕士各发放一条）。
 > 写入方式：课堂助手「课程作业」→ 写入作业库（upload_homework.py 渲染：单道简答题 100 分；Markdown 超链接会被剥掉，故 URL 一律纯文本；代码块转纯文本段落、可整段复制）。
@@ -7,7 +7,7 @@
 
 ## 一、交什么
 
-把你在 DSH（DeepSeek Harness）里完成的课程作业整理成一个**作品目录**：目录名即 id（小写字母/数字/连字符，建议 2026f-姓名拼音-主题），内含 meta.json 与作品文件。
+把课程作业「我的 DeepSeek Harness」（个性化 DSH + 自制插件 + 断网可开的自包含介绍页）整理成一个**作品目录**：目录名即 id（小写字母/数字/连字符，建议 2026f-姓名拼音-mydsh），内含 meta.json 与作品文件。介绍页为 html 型；自制插件仓库可用 links 关联或单独一条 link 型作品。作业原文件名含学号，展出时须改名并去除页内学号。
 
 meta.json 必填：title（标题）、authors（仅姓名数组）、level（undergrad 本科 / grad 硕士）、type（html 网页 / file 单文件 / link 外链）、date（YYYY-MM-DD）、summary（≤60 字，写作品本身，会显示在作品卡片上作为项目介绍）、consent（true 才发布）。可选：tags、entry、thumbnail、links（关联仓库等链接，≤3 项）、draft。
 
