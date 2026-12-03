@@ -1,0 +1,75 @@
+# DSH 作业展 · ai-dsh-showcase
+
+人工智能导论课学生的作业展：本科《人工智能概论》与硕士《AI Introduction》的学生用 DeepSeek Harness（DSH）完成课程作业，经本人同意后仅署名姓名，在静态画廊中公开展出。任课教师：洪洋。
+
+**站点地址**：<https://yhong91.github.io/ai-dsh-showcase/>
+**GitHub 仓库**：<https://github.com/yhong91/ai-dsh-showcase>
+
+## 作品形式（三类）
+
+| 类型 | `type` 值 | 说明 |
+| --- | --- | --- |
+| 网页 | `html` | 一个可直接在浏览器打开的作品目录（HTML 页面及其资源） |
+| 文件 | `file` | 单份文件：PDF、图片等，站点内建查看器打开 |
+| 外链 | `link` | 学生自己的仓库、页面或其他 http(s) 链接，画廊卡片直接跳转 |
+
+## 如何提交
+
+1. 在 DSH 里完成作业，整理成一个作品文件夹。
+2. 在文件夹内写一份 `meta.json`，必填字段如下：
+
+| 字段 | 说明 |
+| --- | --- |
+| `title` | 作品标题 |
+| `authors` | 字符串数组，**仅姓名**（不写学号） |
+| `level` | `undergrad`（本科）或 `grad`（硕士） |
+| `type` | `html` / `file` / `link` |
+| `date` | 完成日期，`YYYY-MM-DD` |
+| `summary` | 一句话简介，不超过 60 字 |
+| `consent` | `true` 表示本人同意公开署名展出；**必须为 `true` 才会发布** |
+
+3. 可选字段：`tags`、`entry`（入口文件或链接）、`thumbnail`（封面图）、`draft`、`demo`。
+4. 提交方式任选其一：把作品文件夹发给任课教师，或向本仓库提交 Pull Request。
+5. 教师核对同意与内容后合并，站点自动构建发布。
+
+## 隐私与同意
+
+- 展出信息只有姓名，不出现学号、班级名单等个人信息。
+- 展出以学生本人同意为前提（`consent: true`）。
+- 学生可以随时联系任课教师要求撤下作品，作品会从站点与仓库移除。
+
+## 版权
+
+作品的著作权归学生作者本人。本站点仅作课程展示；转载作品请联系作者。
+
+## 本地构建与部署
+
+```sh
+python3 scripts/build.py
+```
+
+构建产物输出到 `_site/`，可直接本地预览。推送（push）到 `main` 分支后，GitHub Actions 会自动构建并通过 GitHub Pages 发布，通常几分钟内上线。
+
+## 关于示例条目
+
+标注「示例」的条目是框架演示用的样例（`demo: true`），不是真实学生作业，用于展示卡片格式与筛选效果；收集到真实作业后会逐步替换。
+
+## 图片 credit
+
+照片：Arthur Burks viewing a display on the ENIAC computer（University of Michigan, CC BY 4.0）
+照片：Mark I Perceptron（US Navy, public domain）
+照片：Memory Drum, Powers-Samas（Museums Victoria, CC BY 4.0）
+均 via Wikimedia Commons / Openverse。
+
+## 目录结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `site/` | 站点模板与静态资源（`index.html`、`viewer.html`、`assets/`） |
+| `scripts/build.py` | 静态构建脚本（仅 Python 标准库） |
+| `works/<id>/` | 每件作品一个目录，含 `meta.json` 与作品文件 |
+| `assets/` | 站点图片与来源登记（`credits.json`） |
+| `site.config.json` | 站点配置（标题、课程、教师等） |
+| `docs/CONTRACT.md` | 接口契约：目录、meta 格式与构建规则 |
+| `.github/workflows/` | GitHub Pages 自动部署 |
+| `.taste-skill/` | 设计方向与文案笔记（本地参考，不入库） |

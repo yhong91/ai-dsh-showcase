@@ -1,0 +1,12 @@
+{
+  "title": "AeCpt：组内论文工作台（DSH 插件）",
+  "authors": ["示例作品"],
+  "level": "grad",
+  "type": "link",
+  "date": "2026-12-03",
+  "summary": "外链型示例：指向一个真实 DSH 插件仓库，演示外链作业格式。",
+  "tags": ["示例", "外链", "工具"],
+  "consent": true,
+  "demo": true,
+  "entry": "https://github.com/yhong91/dsh-aecpt"
+}

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图灵测试：你能分辨吗？</title>
+<style>
+:root{
+  --bg:#f2efe9; --surface:#e6e2da; --ink:#2f2e2b; --muted:#6f6b66;
+  --accent:#5c6b54; --accent-ink:#ffffff; --ok:#dfe5d8; --miss:#e9ddd2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Zilla Slab','Noto Serif SC','Songti SC','SimSun',serif;
+  font-size:17px;line-height:1.7;
+}
+.page{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+header{margin-bottom:32px}
+h1{font-size:clamp(1.6rem,1.2rem + 2vw,2.2rem);line-height:1.3;font-weight:600;margin-bottom:16px}
+.intro{color:var(--ink);margin-bottom:12px}
+.intro-small{font-size:14px;color:var(--muted)}
+.progress{font-size:14px;color:var(--muted);margin-bottom:12px}
+.card{background:var(--surface);padding:20px 16px;margin-bottom:20px}
+.q-label,.a-label{font-size:13px;color:var(--muted);margin-bottom:6px}
+.question{font-size:19px;font-weight:600;margin-bottom:20px}
+.bubble{background:var(--bg);padding:12px 14px;margin-bottom:10px}
+.bubble:last-of-type{margin-bottom:0}
+.choices{display:flex;gap:12px;margin:20px 0}
+.choices button{
+  flex:1;min-height:52px;border:0;border-radius:0;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);
+  font-family:inherit;font-size:18px;
+}
+.choices button:hover:not(:disabled){background:var(--ink)}
+.choices button:disabled{background:var(--muted);cursor:default}
+.feedback{padding:16px;margin-bottom:16px;font-size:16px}
+.feedback--ok{background:var(--ok)}
+.feedback--miss{background:var(--miss)}
+.feedback strong{display:block;font-size:18px;margin-bottom:6px}
+.next{
+  display:block;width:100%;min-height:52px;border:0;border-radius:0;cursor:pointer;
+  background:var(--ink);color:var(--bg);font-family:inherit;font-size:18px;
+}
+.next:hover{background:var(--accent);color:var(--accent-ink)}
+.result{background:var(--surface);padding:24px 16px;text-align:left}
+.score{font-size:clamp(2rem,1.4rem + 3vw,3rem);font-weight:600;line-height:1.2;margin-bottom:12px}
+.result p{margin-bottom:16px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+footer p{margin-bottom:4px}
+[hidden]{display:none}
+@media (min-width:640px){.page{padding:40px 28px 64px}.card{padding:24px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>图灵测试：你能分辨吗？</h1>
+    <p class="intro">1950 年，图灵在《计算机器与智能》里把「机器能思考吗」换成一个可操作的游戏，他称之为「模仿游戏」：评审只凭文字对话，判断另一端是人还是机器。今天你来当评审。</p>
+    <p class="intro-small">下面四段回答，两段出自人类、两段出自机器，均为本示例编写的样本。每轮给出一个问题与回答者的两段回答，请判断回答者的身份。</p>
+  </header>
+
+  <main>
+    <section id="game">
+      <p class="progress" id="progress"></p>
+      <div class="card">
+        <p class="q-label">提问</p>
+        <p class="question" id="question"></p>
+        <p class="a-label">回答者的两段回答</p>
+        <div class="bubble" id="answer-1"></div>
+        <div class="bubble" id="answer-2"></div>
+      </div>
+      <div class="choices" id="choices">
+        <button type="button" id="btn-human">人类</button>
+        <button type="button" id="btn-machine">机器</button>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+      <button type="button" class="next" id="btn-next" hidden></button>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <p class="score" id="score"></p>
+      <p id="verdict"></p>
+      <button type="button" class="next" id="btn-replay">再玩一次</button>
+    </section>
+
+    <noscript><p>此作品需要启用 JavaScript 才能作答。</p></noscript>
+  </main>
+
+  <footer>
+    <p>示例作品 · 用于演示作业格式，非学生作业</p>
+    <p>对话与解释均为编写样本，不是真实实验记录。知识背景：图灵测试（1950，模仿游戏）。</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var ROUNDS = [
+    {
+      q: "宿舍楼下的猫今天为什么一直叫？",
+      a: [
+        "估计是饿了，也可能看见隔壁那只橘猫了。",
+        "上次它叫了半天，结果是在花盆后面刨土，也不知道在刨什么。"
+      ],
+      who: "human",
+      why: "跑题的小细节和「也不知道」式的不确定，更像真实经历过的随口一说。"
+    },
+    {
+      q: "用一句话解释什么是过拟合。",
+      a: [
+        "过拟合指模型在训练数据上表现很好，但在未见过的数据上表现明显变差。",
+        "通俗地说，模型把训练数据里的噪声也当成了规律，相当于「背题」而不是「学会」。"
+      ],
+      who: "machine",
+      why: "先定义、再类比的工整两段式，是语言模型很典型的输出节奏。"
+    },
+    {
+      q: "你昨晚睡得好吗？",
+      a: [
+        "不好，楼上拖椅子拖到一点多。",
+        "我戴着耳塞睡的，早上起来耳朵疼。"
+      ],
+      who: "human",
+      why: "抱怨里带着具体的时间、身体感受和「代价」，机器样本常缺这一层。"
+    },
+    {
+      q: "推荐一道适合考试前夜吃的菜。",
+      a: [
+        "推荐番茄鸡蛋面：做法简单，约十五分钟完成，碳水与蛋白质搭配合理。",
+        "如果时间紧张，可以提前煮好鸡蛋；考前夜应避免过于油腻或辛辣的食物。"
+      ],
+      who: "machine",
+      why: "考虑周全、附带条件分支的建议很「助手」——但线索只是线索，不是证据。"
+    }
+  ];
+  var VERDICTS = {
+    4: "四猜全中。不过图灵会提醒：猜对四段，不等于证明了什么——测试的意义在于「难以分辨」，而不是评审的自信。",
+    3: "答对三段。多数评审也就到这个水平：分辨人与机器，从来不是容易的事。",
+    2: "答对两段，和抛硬币差不多。这正是图灵测试的难点所在。",
+    1: "答对一段。别灰心：1950 年图灵就预料到，模仿可以非常逼真。",
+    0: "一段都没猜中。换个角度想：你刚刚体验了「模仿游戏」里评审的真实处境。"
+  };
+
+  var round = 0, score = 0, answered = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var game = $("game"), result = $("result"), progress = $("progress");
+  var question = $("question"), a1 = $("answer-1"), a2 = $("answer-2");
+  var btnHuman = $("btn-human"), btnMachine = $("btn-machine");
+  var feedback = $("feedback"), btnNext = $("btn-next");
+
+  function showRound() {
+    var r = ROUNDS[round];
+    answered = false;
+    progress.textContent = "第 " + (round + 1) + " / " + ROUNDS.length + " 轮";
+    question.textContent = r.q;
+    a1.textContent = r.a[0];
+    a2.textContent = r.a[1];
+    btnHuman.disabled = false;
+    btnMachine.disabled = false;
+    feedback.hidden = true;
+    feedback.className = "feedback";
+    feedback.textContent = "";
+    btnNext.hidden = true;
+  }
+
+  function answer(guess) {
+    if (answered) return;
+    answered = true;
+    var r = ROUNDS[round];
+    var correct = guess === r.who;
+    if (correct) score += 1;
+    btnHuman.disabled = true;
+    btnMachine.disabled = true;
+    var whoText = r.who === "human" ? "人类" : "机器";
+    feedback.className = "feedback " + (correct ? "feedback--ok" : "feedback--miss");
+    feedback.textContent = "";
+    var head = document.createElement("strong");
+    head.textContent = (correct ? "判断正确。" : "判断失误。") + "这段回答出自" + whoText + "。";
+    var body = document.createElement("span");
+    body.textContent = r.why;
+    feedback.appendChild(head);
+    feedback.appendChild(body);
+    feedback.hidden = false;
+    btnNext.textContent = round + 1 < ROUNDS.length ? "下一轮" : "看结果";
+    btnNext.hidden = false;
+  }
+
+  function next() {
+    round += 1;
+    if (round < ROUNDS.length) {
+      showRound();
+    } else {
+      game.hidden = true;
+      $("score").textContent = score + " / " + ROUNDS.length;
+      $("verdict").textContent = VERDICTS[score];
+      result.hidden = false;
+    }
+  }
+
+  function replay() {
+    round = 0;
+    score = 0;
+    result.hidden = true;
+    game.hidden = false;
+    showRound();
+  }
+
+  btnHuman.addEventListener("click", function () { answer("human"); });
+  btnMachine.addEventListener("click", function () { answer("machine"); });
+  btnNext.addEventListener("click", next);
+  $("btn-replay").addEventListener("click", replay);
+  showRound();
+})();
+</script>
+</body>
+</html>

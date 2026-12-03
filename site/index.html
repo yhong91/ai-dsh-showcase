@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="人工智能导论课学生的 DSH 作业，经同意后署名展出。">
+  <title>{{SITE_TITLE}}</title>
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&amp;family=Zilla+Slab:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/main.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link button" href="#main-content">跳到正文</a>
+  <header class="hero">
+    <div class="hero__stage">
+      <div class="hero__photo">
+        <div class="hero__drift">
+          <img src="assets/img/arthur-burks-viewing-a-display-on-the.jpg" alt="亚瑟·伯克斯观看 ENIAC 计算机展板" width="1920" height="1266" fetchpriority="high">
+        </div>
+      </div>
+      <div class="hero__frame frame grid">
+        <div class="hero__position">
+          <div class="programme">
+            <h1 class="programme__title">
+              <span class="programme__name"><span>DSH</span> <span>作业展</span></span> <span class="programme__season">2026 秋</span>
+            </h1>
+            <div class="programme__body">
+              <p class="programme__facts">本科 · 人工智能概论<br>硕士 · AI Introduction<br>{{TERM}} · 持续上架</p>
+              <p class="programme__summary">人工智能导论课学生的 DSH 作业，经同意后署名展出。</p>
+            </div>
+            <div class="programme__actions">
+              <p class="programme__teacher">任课教师 · {{TEACHER}}</p>
+              <a class="button programme__browse" href="#gallery">浏览作品</a>
+              <a class="programme__guide" href="#how">提交指南</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="intro frame grid" aria-labelledby="intro-title" data-reveal-group>
+      <h2 id="intro-title" class="intro__title section-title" data-reveal>作业，做成作品</h2>
+      <p class="intro__note" data-reveal>两门课，同一个要求：用 DSH 把课程想法做成一件能在浏览器里打开的作品。</p>
+      <dl class="intro__facts">
+        <div data-reveal>
+          <dt>2 门课</dt>
+          <dd>本科《人工智能概论》· 硕士《AI Introduction》</dd>
+        </div>
+        <div data-reveal>
+          <dt>3 类作品</dt>
+          <dd>网页 · 文件 · 外链</dd>
+        </div>
+        <div data-reveal>
+          <dt>1 个学期</dt>
+          <dd>{{TERM}}，审核后持续上架</dd>
+        </div>
+        <div data-reveal>
+          <dt>先同意后署名</dt>
+          <dd>只写姓名，学生点头才展出</dd>
+        </div>
+      </dl>
+      <figure class="intro__photo" data-reveal>
+        <figcaption>Mark I 感知机正在学习分辨字母，美国海军档案照片</figcaption>
+        <img src="assets/img/330-psa-80-60-usn-710739-20897323365.jpg" alt="美国海军档案照片中的 Mark I 感知机" width="1920" height="1503" loading="lazy">
+      </figure>
+    </section>
+
+    <section id="gallery" class="gallery frame" aria-labelledby="gallery-title" data-reveal-group>
+      <h2 id="gallery-title" class="section-title section-title--short" data-reveal>作品墙</h2>
+      <div class="filter">
+        <div class="filter__controls" hidden data-reveal>
+          <div class="filter__buttons" role="group" aria-label="按课程层次筛选">
+            <button class="filter__btn" type="button" data-filter="all" data-count="{{COUNT_ALL}}" aria-pressed="true" aria-controls="work-list">全部</button>
+            <button class="filter__btn" type="button" data-filter="undergrad" data-count="{{COUNT_UG}}" aria-pressed="false" aria-controls="work-list">本科</button>
+            <button class="filter__btn" type="button" data-filter="grad" data-count="{{COUNT_GR}}" aria-pressed="false" aria-controls="work-list">硕士</button>
+          </div>
+          <label class="visually-hidden" for="work-search">搜标题、作者或标签</label>
+          <input id="work-search" type="search" placeholder="搜标题、作者或标签" aria-controls="work-list">
+        </div>
+        <p id="filter-count" role="status" data-reveal>{{COUNT_ALL}} 件在展</p>
+      </div>
+      <div id="work-list" class="gallery__tiles" data-reveal-group>
+        {{TILES_HTML}}
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <div class="frame grid" data-reveal-group>
+        <div class="how__intro">
+          <h2 id="how-title" class="section-title" data-reveal>怎么交作业</h2>
+          <p data-reveal>作业用 DSH 完成，打包提交，教师审核后上架。每一步都留痕。</p>
+          <figure class="how__photo" data-reveal>
+            <figcaption>Powers-Samas 穿孔计算机的内存鼓，1960 年代</figcaption>
+            <img src="assets/img/memory-drum-powers-samas-punch-card-computer.jpg" alt="Powers-Samas 穿孔卡片计算机的内存鼓，黄铜筒体与电子管阵列" width="1261" height="1504" loading="lazy">
+          </figure>
+        </div>
+        <article class="receipt" aria-labelledby="receipt-title" data-reveal-group>
+          <h3 id="receipt-title" class="receipt__title" data-reveal>作业提交回执</h3>
+          <div class="receipt__group">
+            <h4 data-reveal>布置</h4>
+            <dl>
+              <div class="receipt__row" data-reveal><dt>教师发布题目与要求</dt><dd>学习通</dd></div>
+              <div class="receipt__row" data-reveal><dt>确认署名口径</dt><dd>仅姓名</dd></div>
+            </dl>
+          </div>
+          <div class="receipt__group">
+            <h4 data-reveal>完成</h4>
+            <dl>
+              <div class="receipt__row" data-reveal><dt>学生用 DSH 做出作品</dt><dd>网页或文件</dd></div>
+              <div class="receipt__row" data-reveal><dt>自查能打开、不含隐私</dt><dd>提交清单</dd></div>
+            </dl>
+          </div>
+          <div class="receipt__group">
+            <h4 data-reveal>提交</h4>
+            <dl>
+              <div class="receipt__row" data-reveal><dt>作品文件夹 + <code>meta.json</code></dt><dd>一个目录</dd></div>
+              <div class="receipt__row" data-reveal><dt>发给教师或提 PR</dt><dd>两种入口</dd></div>
+            </dl>
+          </div>
+          <div class="receipt__group">
+            <h4 data-reveal>审核与上架</h4>
+            <dl>
+              <div class="receipt__row" data-reveal><dt>教师核对同意与内容</dt><dd>1–3 天</dd></div>
+              <div class="receipt__row" data-reveal><dt>合并后自动构建发布</dt><dd>GitHub Pages</dd></div>
+            </dl>
+          </div>
+          <dl class="receipt__result" data-reveal>
+            <div class="receipt__row"><dt>结果：一个可分享的作品链接</dt><dd>长期有效</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq frame grid" aria-labelledby="faq-title" data-reveal-group>
+      <h2 id="faq-title" class="section-title section-title--short" data-reveal>常见问题</h2>
+      <div class="faq__text">
+        <p data-reveal><strong>什么是 DSH 作业？</strong>DeepSeek Harness（DSH）是一个 AI 智能体工作台。作业指学生在 DSH 里完成的课程任务：一个网页、一份报告或一个工具。</p>
+        <p data-reveal><strong>谁能看到这些作品？</strong>仓库与站点公开，任何人都能访问。展出前教师会确认学生本人同意。</p>
+        <p data-reveal><strong>会显示学号吗？</strong>不会。只署名姓名，不出现学号、班级名单等个人信息。</p>
+        <p data-reveal><strong>学生可以要求撤下吗？</strong>可以。联系任课教师，作品会从站点与仓库移除。</p>
+        <p data-reveal><strong>作品版权是谁的？</strong>著作权归学生作者。站点仅作课程展示，转载需联系作者。</p>
+        <p data-reveal><strong>支持什么格式？</strong>网页作品（HTML 及资源）、文件（PDF、图片等）、外链（学生自己的仓库或页面）。</p>
+        <p data-reveal><strong>怎么提交？</strong>见<a href="#how">「怎么交作业」</a>：作品文件夹加 <code>meta.json</code>，发给教师或向仓库提 PR。</p>
+        <p data-reveal><strong>多久更新一次？</strong>教师审核合并后，GitHub Actions 自动构建发布，通常几分钟内上线。</p>
+        <p data-reveal><strong>示例作品是真的学生作业吗？</strong>不是。标注「示例」的条目用于演示格式，收集到真实作业后替换。</p>
+        <p data-reveal><strong>网站打不开怎么办？</strong>GitHub Pages 在部分网络环境下访问较慢，可稍后重试，或直接访问 <a href="{{REPO_URL}}">GitHub 仓库</a>。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer frame grid" aria-labelledby="footer-title">
+    <div class="postcard" data-reveal-group>
+      <div class="postcard__message">
+        <h2 id="footer-title" class="section-title section-title--short" data-reveal>继续做下去。</h2>
+        <p data-reveal>人工智能导论课 · 本科与硕士<br>2026–2027 学年秋季学期<br>用 DeepSeek Harness 完成，经同意后展出。</p>
+      </div>
+      <ul class="postcard__address" data-reveal>
+        <li><a href="{{REPO_URL}}">GitHub 仓库</a></li>
+        <li><a href="#how">提交指南</a></li>
+        <li><a href="{{TEACHER_URL}}">教师 GitHub</a></li>
+        <li><a href="#top">回到顶部</a></li>
+      </ul>
+      <figure class="postcard__stamp" data-reveal>
+        <img src="assets/img/memory-drum-powers-samas-punch-card-computer.jpg" alt="Powers-Samas 穿孔卡片计算机的内存鼓" width="1261" height="1504" loading="lazy">
+      </figure>
+      <div class="postcard__imprint" data-reveal>
+        <p>© {{YEAR}} 学生作者保留各自作品的著作权 · 站点由 GitHub Pages 托管</p>
+        <p>照片：Arthur Burks viewing a display on the ENIAC computer（University of Michigan, CC BY 4.0）</p>
+        <p>Mark I Perceptron（US Navy, public domain）· Memory Drum, Powers-Samas（Museums Victoria, CC BY 4.0），均 via Wikimedia Commons / Openverse</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="site-config">{{CONFIG_JSON}}</script>
+  <script type="application/json" id="works-data">{{WORKS_JSON}}</script>
+</body>
+</html>
