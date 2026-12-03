@@ -67,17 +67,26 @@ PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你
 
 ## 2. 路线 A：交给 DSH 处理（推荐）
 
-本仓库**不提供提交脚本**：提交动作由**你的 DSH** 按下述流程完成。你需要准备三样：
+本仓库**不提供提交脚本**：提交动作由**你的 DSH** 按下述流程完成。
+
+### 第 0 步：为本任务建一个专用工作区（建议）
+
+1. 新建一个**空文件夹**作为本次作业的工作区，例如 `~/dsh-homework/<id>/`；一次作业一个工作区，不与其他课程材料混放。
+2. 把 DSH **新会话的工作目录**指向该文件夹；之后的完成、校验、提交都在其中进行，避免 agent 误操作其他目录。
+3. 若你的 DSH 入口不能选目录：先让 DSH 创建该文件夹，并与它确认后续所有操作以该目录为根。
+4. 在工作区内完成或放入作品目录（含 meta.json）。
+
+你还需要准备三样：
 
 1. **一次性 gh 登录**：让 DSH 跑 `gh auth status` 检查；未登录则按提示完成 `gh auth login --hostname github.com --git-protocol https --web`（浏览器输入一次性代码授权；凭据只存 gh/keyring）。
 2. **作品目录**：按 §1 整理（目录名即 id、内含 meta.json、`consent: true`）。
 3. **你的同意确认**：§0 的声明；DSH 必须先取得你的明确确认才勾选同意项。
 
-把下面这段指令原样复制给你的 DSH（替换 `<作品目录>` 与 `<id>` 两处占位）：
+把下面这段指令原样复制给你的 DSH（`<作品目录>` 填工作区内的作品目录路径，`<id>` 填目录名）：
 
 ```text
 请把我的作品提交到课程作业展仓库 yhong91/ai-dsh-showcase（GitHub PR）。按以下要求与流程执行：
-1. 前置：gh auth status 检查 gh 登录；未登录先引导我完成 gh auth login --hostname github.com --git-protocol https --web。
+1. 前置：确认当前会话工作目录是本任务的工作区（不是则停下让我切换）；gh auth status 检查 gh 登录；未登录先引导我完成 gh auth login --hostname github.com --git-protocol https --web。
 2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type、date、summary、consent:true）；consent 非 true 就停下问我。
 3. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
 4. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
@@ -170,6 +179,7 @@ DSH 代提交时应按 meta 填写作品信息，并在取得你的确认后勾�
 | CI 红：范围守卫 | 检查是否误改了 works/ 之外或已有文件；只保留新增作品目录 |
 | CI 红：strict | 按提示修 meta（consent/必填/entry） |
 | 不会 git | 选路线 A（有 DSH）或路线 B（纯网页） |
+| 为什么要建工作区 | 隔离本次任务的文件与 agent 操作范围，避免误改其他目录；也便于打包与复查 |
 | 作品依赖外部 CDN | 尽量改为自包含资源，保证评审与离线可开 |
 
 ## 10. 联系
