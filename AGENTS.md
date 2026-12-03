@@ -8,7 +8,7 @@
 - 设计依据：`.taste-skill/notes.md`（文案 deck 全文）与 `.taste-skill/direction.json`（方向单）。该目录为本地参考，**不入库**。
 - 设计规则：`design-taste-frontend` skill（house rules）。
 - 提交指南：`docs/SUBMISSION.md`（学生-facing 详细版：DSH/网页/gh CLI 三路线、meta 示例、CI 对照、撤下）；README 放摘要与链接。
-- 学习通作业正文源文：`docs/CHAOXING-WORK.md`（平台适配版：先建工作区的操作流程 + 可整段复制给 DSH 的指令块 + 作答区格式；URL 纯文本）；草案未写入作业库，写入与发放须教师确认。
+- 学习通作业正文**不在本仓库**：由 xxt-classroom 插件按课程班级对象管理草稿与作业库写入（~/.dsh-classroom/）； interim 源文暂存课程工作区 `ai_intro/courses/ai-introduction/作业/`（本地不发布）。写入与发放须教师确认。
 - 课程名对外统一为 `AI Introduction（人工智能概论）`（2026-12-03 用户确认）；本科/硕士是同一门课的两个层次，不再并列两个课程名。
 
 ## 写 scope（互不重叠）
@@ -16,7 +16,7 @@
 | 路径 | 负责人 |
 | --- | --- |
 | `site/index.html`、`site/assets/styles.css`、`site/assets/main.js` | strong-worker |
-| `scripts/build.py`、`site/viewer.html`、`.github/workflows/pages.yml`、`works/**` | standard-worker |
+| `scripts/build.py`、`.github/workflows/pages.yml`、`works/**` | standard-worker |
 | `README.md`、`AGENTS.md`、`.gitignore`、teaching 根 AGENTS.md 登记 | light-worker |
 | `site.config.json`、`assets/**`、`.taste-skill/**`、`docs/**`、集成与部署 | lead |
 
