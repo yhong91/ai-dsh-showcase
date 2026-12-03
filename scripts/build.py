@@ -359,7 +359,7 @@ def card_html(work, media_src, config):
         "  </div>\n"
         "</article>".format(
             level=esc(meta["level"]),
-            type=esc(wtype),
+            type=esc(meta["type"]),
             demo="true" if demo else "false",
             search=esc(search),
             href=esc(href),

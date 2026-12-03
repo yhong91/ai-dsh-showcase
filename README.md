@@ -41,7 +41,8 @@ AI Introduction（人工智能概论）课作业展：学生定制自己的 Deep
    - **网页上传（不需要 git）**：Fork 本仓库 → 在你的 fork 里进入 `works/` 目录 → Add file → Upload files，把整个作品文件夹拖进去（保留目录名）→ 提交到一个新分支 → 向本仓库发起 Pull Request，按模板逐条勾选同意声明。
    - **交给 DSH（推荐）**：把 [docs/SUBMISSION.md](docs/SUBMISSION.md) §2 的「DSH 提交指令」复制给你的 DSH，它按流程校验、fork、推送并建 PR（需一次性 gh 登录）。
 5. CI 自动检查：PR 只新增 `works/` 下目录、`meta.json` 校验通过且 `consent: true`。
-6. 教师核对同意与内容后合并，站点自动构建发布。
+6. **提交前预览**：DSH 在克隆目录构建后打开 `_site/index.html`——你的卡片与线上同款渲染；截图确认后再 push（见指南 §2 第 7 步）。
+7. 教师核对同意与内容后合并，站点自动构建发布。
 
 **详细分步指南**（DSH 一键 / 网页上传 / gh CLI 三条路线、meta.json 示例、CI 失败对照、修改与撤下）：[docs/SUBMISSION.md](docs/SUBMISSION.md)。
 
