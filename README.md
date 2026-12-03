@@ -36,7 +36,7 @@ AI Introduction（人工智能概论）课作业展：学生定制自己的 Deep
 | `summary` | 一句话简介，不超过 60 字 |
 | `consent` | `true` 表示本人同意公开署名展出；**必须为 `true` 才会发布** |
 
-3. 可选字段：`tags`、`entry`（入口文件或链接）、`thumbnail`（封面图）、`links`（关联仓库/页面链接，≤3 项）、`draft`、`demo`。`summary` 会作为项目介绍显示在作品卡片上。
+3. 可选字段：`tags`、`entry`（入口文件或链接）、`thumbnail`（封面图：1:1、800×800、≤300KB，见指南封面优化清单）、`links`（关联仓库/页面链接，≤3 项）、`draft`、`demo`。`summary` 会作为项目介绍显示在作品卡片上。
 4. 提交 PR，以下方式任选（手动 gh CLI 命令见指南 §4）：
    - **网页上传（不需要 git）**：Fork 本仓库 → 在你的 fork 里进入 `works/` 目录 → Add file → Upload files，把整个作品文件夹拖进去（保留目录名）→ 提交到一个新分支 → 向本仓库发起 Pull Request，按模板逐条勾选同意声明。
    - **交给 DSH（推荐）**：把 [docs/SUBMISSION.md](docs/SUBMISSION.md) §2 的「DSH 提交指令」复制给你的 DSH，它按流程校验、fork、推送并建 PR（需一次性 gh 登录）。

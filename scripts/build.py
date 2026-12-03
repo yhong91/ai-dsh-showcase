@@ -178,6 +178,9 @@ def validate_meta(meta, wid, workdir):
             elif not (workdir / rel).is_file():
                 print("提示：works/{} 的 thumbnail 不存在（{}），改为生成 cover.svg".format(wid, thumb))
                 thumb = None
+            elif Path(rel).suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"):
+                bad("thumbnail 须为图片（png/jpg/jpeg/webp/gif/svg）：{}".format(thumb))
+                thumb = None
             else:
                 thumb = rel
 
@@ -386,9 +389,13 @@ def process_work(work, out, config):
     shutil.copytree(work["dir"], dest)
     if thumb:
         media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
+        size = (work["dir"] / thumb).stat().st_size
+        if size > 300_000:
+            print("提示：works/{} 封面 {} 为 {:.0f}KB，建议压缩到 ≤300KB（JPG/WebP 质量约 80、1:1、800×800），见指南封面优化清单".format(wid, thumb, size / 1024))
     else:
         (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
         media = "works/{}/cover.svg".format(wid)
+        print("提示：works/{} 未提供 thumbnail，已生成色块封面；自定义封面见指南封面优化清单".format(wid))
     url = "works/{}/".format(wid)
 
     record = {

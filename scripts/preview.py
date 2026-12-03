@@ -72,6 +72,9 @@ def main(argv=None):
 
     work = {"id": wid, "dir": work_dir, "meta": meta, "entry": entry, "thumbnail": thumb, "index": 0}
     if thumb:
+        size = (work_dir / thumb).stat().st_size
+        if size > 300_000:
+            print("提示：封面 {} 为 {:.0f}KB，建议压缩到 ≤300KB（JPG/WebP 质量约 80、1:1、800×800），见指南封面优化清单".format(thumb, size / 1024))
         media = data_url(work_dir / thumb)
     else:
         svg = b.make_cover_svg(meta["title"], 0, b.cover_identity(meta, cfg))
