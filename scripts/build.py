@@ -8,8 +8,8 @@
     python3 scripts/build.py [--out DIR] [--template PATH] [--strict]
 
 流程：读 config → 扫描校验 works/ → 清空重建输出目录 → 复制站点资源与
-档案照片 → 按类型处理作品（html 复制 / file 复制并生成 view.html /
-link 不复制）→ 写 works.json → 渲染 index 模板 → 打印统计。
+档案照片 → 处理 html 作品（整目录复制 + 封面）→ 写 works.json → 渲染 index
+模板 → 打印统计。
 consent != true 或 draft == true 的作品跳过并提示；校验失败非零退出。
 --strict（PR CI 用）：上述跳过改为校验错误，非零退出；默认行为不变。
 """
@@ -28,7 +28,7 @@ from urllib.parse import quote, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 
 LEVELS = ("undergrad", "grad")
-TYPES = ("html", "file", "link")
+TYPES = ("html",)
 REQUIRED = ("title", "authors", "level", "type", "date", "summary", "consent")
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -41,7 +41,6 @@ PAIRS = (
     ("#5c6b54", "#ffffff"),
     ("#e4e1dd", "#333231"),
 )
-IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".bmp"}
 FONT_STACK = "'Zilla Slab','Noto Serif SC','Songti SC','SimSun',serif"
 
 CALL_CARD = """<article class="tile tile--call" data-level="all" data-type="call">
@@ -106,7 +105,7 @@ def validate_meta(meta, wid, workdir):
     if "level" in meta and meta["level"] not in LEVELS:
         bad("level 须为 undergrad 或 grad")
     if "type" in meta and meta["type"] not in TYPES:
-        bad("type 须为 html、file 或 link")
+        bad("type 须为 html（自包含介绍页）；仓库请用 links 关联")
     if "date" in meta:
         d = meta["date"]
         ok = isinstance(d, str) and DATE_RE.match(d)
@@ -151,11 +150,11 @@ def validate_meta(meta, wid, workdir):
     entry = meta.get("entry")
     thumb = meta.get("thumbnail")
 
-    if wtype in ("html", "file"):
-        if wtype == "html" and entry is None:
+    if wtype == "html":
+        if entry is None:
             entry = "index.html"
         if not isinstance(entry, str) or not entry:
-            bad("{} 型必须提供目录内的 entry 文件".format(wtype))
+            bad("html 型必须提供目录内的 entry 文件")
             entry = None
         else:
             rel = safe_rel(entry, workdir)
@@ -166,15 +165,6 @@ def validate_meta(meta, wid, workdir):
                 bad("entry 文件不存在：{}".format(entry))
             else:
                 entry = rel
-    elif wtype == "link":
-        if not isinstance(entry, str) or not entry:
-            bad("link 型必须提供 entry（http(s) URL）")
-            entry = None
-        else:
-            parsed = urlparse(entry)
-            if parsed.scheme not in ("http", "https") or not parsed.netloc:
-                bad("link 型 entry 须为 http(s) URL：{}".format(entry))
-                entry = None
 
     if thumb is not None:
         if not isinstance(thumb, str) or not thumb:
@@ -326,58 +316,22 @@ def cover_identity(meta, config):
     return "、".join(meta["authors"])
 
 
-def viewer_kind(entry):
-    ext = Path(entry).suffix.lower()
-    if ext in IMAGE_EXTS:
-        return "image"
-    if ext == ".pdf":
-        return "pdf"
-    return "other"
-
-
 def fill_slots(text, mapping):
     for name, value in mapping.items():
         text = text.replace("{{" + name + "}}", value)
     return text
 
 
-def render_viewer(tpl, work, config):
-    """按契约槽位渲染 file 型作品查看页。"""
-    meta = work["meta"]
-    level = config["levels"][meta["level"]]
-    entry = work["entry"]
-    mapping = {
-        "SITE_TITLE": esc(config["siteTitle"]),
-        "TITLE": esc(meta["title"]),
-        "AUTHORS": esc("、".join(meta["authors"])),
-        "LEVEL_LABEL": esc(level["label"]),
-        "COURSE": esc(level["course"]),
-        "DATE": esc(meta["date"]),
-        "SUMMARY": esc(meta["summary"]),
-        "FILE_URL": esc(quote(entry, safe="/")),
-        "FILE_NAME": esc(Path(entry).name),
-        "FILE_KIND": viewer_kind(entry),
-        "BACK_URL": "../../index.html",
-    }
-    return fill_slots(tpl, mapping)
-
-
 def card_html(work, media_src, config):
     """按契约结构生成一张作品卡片。"""
     meta = work["meta"]
     wid = work["id"]
-    wtype = meta["type"]
     demo = bool(meta.get("demo", False))
-    if wtype == "html":
-        href, blank = "works/{}/".format(wid), True
-    elif wtype == "file":
-        href, blank = "works/{}/view.html".format(wid), False
-    else:
-        href, blank = work["entry"], True
+    href, blank = "works/{}/".format(wid), True
     target = ' target="_blank" rel="noopener"' if blank else ""
     tags = meta.get("tags") or []
     search = " ".join([meta["title"]] + list(meta["authors"]) + list(tags) + [meta["summary"]]).lower()
-    spans = [config["levels"][meta["level"]]["label"], config["types"][wtype]]
+    spans = [config["levels"][meta["level"]]["label"], config["types"][meta["type"]]]
     if demo:
         spans.append("示例")
     spans.append(meta["date"][:7])
@@ -422,42 +376,27 @@ def card_html(work, media_src, config):
     )
 
 
-def process_work(work, out, config, viewer_tpl):
-    """按类型处理单件作品。返回 (works.json 记录, 卡片媒体 src)。"""
+def process_work(work, out, config):
+    """处理单件 html 作品。返回 (works.json 记录, 卡片媒体 src)。"""
     meta = work["meta"]
     wid = work["id"]
-    wtype = meta["type"]
     dest = out / "works" / wid
     thumb = work.get("thumbnail")
 
-    if wtype in ("html", "file"):
-        shutil.copytree(work["dir"], dest)
-        if wtype == "file":
-            (dest / "view.html").write_text(render_viewer(viewer_tpl, work, config), encoding="utf-8")
-        if thumb:
-            media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
-        else:
-            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
-            media = "works/{}/cover.svg".format(wid)
-        url = "works/{}/".format(wid) if wtype == "html" else "works/{}/view.html".format(wid)
-    else:  # link：不复制目录；仅缩略图或生成封面需要落盘
-        if thumb:
-            target_file = dest / thumb
-            target_file.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(work["dir"] / thumb, target_file)
-            media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
-        else:
-            dest.mkdir(parents=True, exist_ok=True)
-            (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
-            media = "works/{}/cover.svg".format(wid)
-        url = work["entry"]
+    shutil.copytree(work["dir"], dest)
+    if thumb:
+        media = "works/{}/{}".format(wid, quote(thumb, safe="/"))
+    else:
+        (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
+        media = "works/{}/cover.svg".format(wid)
+    url = "works/{}/".format(wid)
 
     record = {
         "id": wid,
         "title": meta["title"],
         "authors": meta["authors"],
         "level": meta["level"],
-        "type": wtype,
+        "type": meta["type"],
         "tags": meta.get("tags") or [],
         "summary": meta["summary"],
         "date": meta["date"],
@@ -522,14 +461,6 @@ def main(argv=None):
         return 1
     sort_works(works)
 
-    viewer_tpl = None
-    if any(w["meta"]["type"] == "file" for w in works):
-        vp = ROOT / "site" / "viewer.html"
-        if not vp.is_file():
-            print("错误：存在 file 型作品但缺少查看页模板 site/viewer.html", file=sys.stderr)
-            return 1
-        viewer_tpl = vp.read_text(encoding="utf-8")
-
     problem = guard_out(out)
     if problem:
         print("错误：" + problem, file=sys.stderr)
@@ -553,7 +484,7 @@ def main(argv=None):
 
     records, cards = [], []
     for w in works:
-        rec, media = process_work(w, out, config, viewer_tpl)
+        rec, media = process_work(w, out, config)
         records.append(rec)
         cards.append(card_html(w, media, config))
     tiles = "\n".join(cards + [CALL_CARD])

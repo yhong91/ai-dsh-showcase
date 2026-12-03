@@ -6,7 +6,7 @@
 
 本指南说明如何把你在 DSH（DeepSeek Harness）里完成的课程作业提交到作业展。三条路线任选其一：**A. 让 DSH 代劳（推荐）**、**B. GitHub 网页上传（零安装）**、**C. gh CLI 手动**。提交统一走 **Pull Request（PR）**，教师审核合并后自动上架。
 
-本展收集的课程作业为「**我的 DeepSeek Harness**」：按个人需求定制 DSH（插件/技能/MCP，创造模式自制至少一个插件并测试），再借 AI 做一份**断网可开的自包含介绍页**（我的 DSH／配置清单／自制插件／一次实际使用／使用体会五节），网页设计计入评分。作品形态：介绍页（html 型）+ 可选的自制插件仓库（用 `links` 关联，或单独一条 link 型作品）。
+本展收集的课程作业为「**我的 DeepSeek Harness**」：按个人需求定制 DSH（插件/技能/MCP，创造模式自制至少一个插件并测试），再借 AI 做一份**断网可开的自包含介绍页**（我的 DSH／配置清单／自制插件／一次实际使用／使用体会五节），网页设计计入评分。作品本体只收 **html（自包含介绍页）**；自制插件仓库用 `links` 关联到卡片，不作为独立作品。
 
 ---
 
@@ -32,12 +32,12 @@ PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你
 | `title` | 是 | 作品标题 |
 | `authors` | 是 | 字符串数组，**仅姓名**，如 `["张三"]` |
 | `level` | 是 | `undergrad`（本科）或 `grad`（硕士） |
-| `type` | 是 | `html` / `file` / `link`（见下） |
+| `type` | 是 | 固定 `html`（自包含介绍页）；仓库用 `links` 关联 |
 | `date` | 是 | 完成日期 `YYYY-MM-DD` |
 | `summary` | 是 | 一句话简介，不超过 60 字 |
 | `consent` | 是 | `true` 表示同意公开署名展出；**必须为 true 才发布** |
 | `tags` | 否 | 标签数组，如 `["交互", "传统AI"]` |
-| `entry` | 视类型 | html 默认 `index.html`；file 必填（目录内文件）；link 必填（http(s) URL） |
+| `entry` | 否 | 默认 `index.html`（目录内入口） |
 | `thumbnail` | 否 | 封面图（目录内相对路径，建议 800×800）；缺失时自动生成色块封面（标题 + 作者·层次） |
 | `links` | 否 | 关联链接数组（≤3 项 `{label, url}`），如项目仓库、演示视频；卡片上显示为可点链接。**宣传页 + 仓库**的组合建议用一条 html 作品 + links 指向仓库 |
 | `draft` | 否 | `true` = 草稿，不发布 |
@@ -45,11 +45,7 @@ PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你
 
 `summary` 写法：描述**作品本身**（做什么、亮点），它会作为项目介绍显示在卡片上；不要写提交格式说明（示例身份由 `demo` 字段与卡片「示例」标表示）。
 
-三种类型：
-
-- **html（网页作品）**：目录内 `index.html` 及其资源，**自包含**（资源用相对路径；尽量不依赖外部 CDN，保证离线可开）。整目录原样托管，作品页地址为 `…/works/<id>/`。
-- **file（单份文件）**：PDF、图片等，目录内放该文件并在 `entry` 指明；站点用内置查看器打开。
-- **link（外链）**：作品在你自己的仓库或页面（如 GitHub Pages、视频链接），`entry` 填 URL；画廊卡片直接跳转，不复制文件。
+作品本体只有一种：**html（自包含介绍页）**——目录内 `index.html` 及其资源，**自包含**（资源用相对路径；不依赖外部 CDN，保证断网可开）。整目录原样托管，作品页地址为 `…/works/<id>/`。自制插件仓库用 `links` 关联（卡片显示为可点链接），不单独成卡。
 
 `meta.json` 示例（html 型）：
 
@@ -93,7 +89,7 @@ PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你
 ```text
 请把我的作品提交到课程作业展仓库 yhong91/ai-dsh-showcase（GitHub PR）。按以下要求与流程执行：
 1. 前置：确认当前会话工作目录是本任务的工作区（不是则停下让我切换）；gh auth status 检查 gh 登录；未登录先引导我完成 gh auth login --hostname github.com --git-protocol https --web。
-2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type、date、summary、consent:true）；consent 非 true 就停下问我。
+2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type=html、date、summary、consent:true）；consent 非 true 就停下问我。
 3. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
 4. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
 5. 若仓库已存在 works/<id>，停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。

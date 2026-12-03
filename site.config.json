@@ -9,5 +9,5 @@
     "undergrad": { "label": "本科", "course": "AI Introduction（人工智能概论）" },
     "grad": { "label": "硕士", "course": "AI Introduction（人工智能概论）" }
   },
-  "types": { "html": "网页", "file": "文件", "link": "外链" }
+  "types": { "html": "介绍页" }
 }

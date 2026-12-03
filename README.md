@@ -14,13 +14,13 @@ AI Introduction（人工智能概论）课作业展：学生定制自己的 Deep
 **站点地址**：<https://yhong91.github.io/ai-dsh-showcase/>
 **GitHub 仓库**：<https://github.com/yhong91/ai-dsh-showcase>
 
-## 作品形式（三类）
+## 作品形式
 
 | 类型 | `type` 值 | 说明 |
 | --- | --- | --- |
-| 网页 | `html` | 一个可直接在浏览器打开的作品目录（HTML 页面及其资源） |
-| 文件 | `file` | 单份文件：PDF、图片等，站点内建查看器打开 |
-| 外链 | `link` | 学生自己的仓库、页面或其他 http(s) 链接，画廊卡片直接跳转 |
+| 介绍页 | `html` | 自包含 HTML 介绍页（断网可开）；唯一作品本体形式 |
+
+自制插件仓库**不是独立作品**：用 `meta.links` 关联到介绍页卡片（显示为可点关联链接）。
 
 ## 如何提交（GitHub PR）
 

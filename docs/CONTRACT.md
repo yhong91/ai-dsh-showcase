@@ -9,7 +9,7 @@
 | 路径 | 负责人 |
 | --- | --- |
 | `site/index.html`、`site/assets/styles.css`、`site/assets/main.js` | strong-worker |
-| `scripts/build.py`、`site/viewer.html`、`.github/workflows/pages.yml`、`works/**` | standard-worker |
+| `scripts/build.py`、`.github/workflows/pages.yml`、`works/**` | standard-worker |
 | `README.md`、`AGENTS.md`、`.gitignore`、teaching 根 AGENTS.md 登记 | light-worker |
 | `site.config.json`、`assets/**`、`.taste-skill/**`、`docs/**`、集成与部署 | lead |
 
@@ -17,17 +17,15 @@
 
 ## site.config.json（lead 已写，只读）
 
-字段：siteTitle、tagline、term、teacher、teacherUrl、repoUrl、levels{undergrad,grad:{label,course}}、types{html,file,link:{label}}。见仓库根文件。course 统一为「AI Introduction（人工智能概论）」（2026-12-03 用户确认）；undergrad/grad 为层次而非两门课。学生提交详细指南见 `docs/SUBMISSION.md`（lead 维护）。
+字段：siteTitle、tagline、term、teacher、teacherUrl、repoUrl、levels{undergrad,grad:{label,course}}、types{html:{label}}。见仓库根文件。course 统一为「AI Introduction（人工智能概论）」（2026-12-03 用户确认）；undergrad/grad 为层次而非两门课。学生提交详细指南见 `docs/SUBMISSION.md`（lead 维护）。
 
 ## works/<id>/meta.json
 
-- 必填：`title`、`authors`（字符串数组，仅姓名）、`level`（undergrad|grad）、`type`（html|file|link）、`date`（YYYY-MM-DD）、`summary`（≤60 字）、`consent`（bool）
+- 必填：`title`、`authors`（字符串数组，仅姓名）、`level`（undergrad|grad）、`type`（固定 html）、`date`（YYYY-MM-DD）、`summary`（≤60 字）、`consent`（bool）
 - 可选：`tags`（数组）、`entry`、`thumbnail`（目录内相对路径）、`links`（≤3 项 {label, url(http(s))}，卡片显示为关联链接，如项目仓库）、`draft`（默认 false）、`demo`（默认 false）
 - `id` = 目录名，限 `[a-z0-9-]`
 - `consent != true` 或 `draft == true` → 不发布，build 跳过并打印提示
-- html：`entry` 默认 `index.html`，须存在；整目录原样复制到 `_site/works/<id>/`
-- file：`entry` 必填且为目录内文件；复制目录并由 `site/viewer.html` 生成 `_site/works/<id>/view.html`
-- link：`entry` 必填 http(s) URL；不复制目录；卡片直接外链
+- html：`entry` 默认 `index.html`，须存在；整目录原样复制到 `_site/works/<id>/`（唯一作品类型；file/link 已于 2026-12-03 收敛移除，仓库用 links 关联）
 - thumbnail 存在则随目录复制；缺失时 build 生成 `_site/works/<id>/cover.svg`：flat 色块 + 标题 + 作者·层次身份行（**不含 summary**；summary 只出现在卡片介绍行），色板轮换，800×800
 
 ## scripts/build.py
@@ -35,7 +33,7 @@
 - 仅 Python 标准库，3.9+ 兼容；命令 `python3 scripts/build.py`（可选 `--out DIR`，默认 `_site`；可选 `--template PATH` 覆盖默认 `site/index.html`，供模板未就绪时用 `.tmp/` 最小模板自测）
 - 流程：读 config → 扫描校验 works（缺必填/非法枚举/entry 缺失/id 重复 → 非零退出并报错）→ 清空重建 out → 复制 `site/assets/**`→`out/assets/`、`assets/*.jpg`→`out/assets/img/` → 按类型处理作品 → 写 `out/works.json` → 渲染 `site/index.html`→`out/index.html` → 打印统计（发布 N：本科 X / 硕士 Y；跳过 M）
 - 排序：`demo` 升序、`date` 降序、`id` 升序
-- `works.json`：`[{id,title,authors,level,type,tags,summary,date,demo,url}]`；url：html=`works/<id>/`，file=`works/<id>/view.html`，link=`entry`
+- `works.json`：`[{id,title,authors,level,type,tags,summary,date,demo,url}]`；url=`works/<id>/`
 - 模板槽为字面 `{{NAME}}` 替换（str.replace，不用模板引擎）
 
 ## index.html 槽（strong-worker 留槽，build 填）
@@ -62,7 +60,7 @@
 </article>
 ```
 
-- html/link 的 media 新标签打开；file 的 media href=`works/<id>/view.html` 且不加 target
+- media 新标签打开（html 原页）
 - meta 行四值 space-between：层次 / 类型 / 示例（仅 demo）/ YYYY-MM；非 demo 时第三值省略（三值）
 - author 行：authors 以「、」连接
 - `data-pair` 0–3 按发布序号轮换；四组配色（strip 背景/文字）：
@@ -91,13 +89,7 @@
 - 无 JS：全部瓦片可见（fallback）；按钮为真 `<button type="button">`
 - 搜索对 `data-search` 做子串匹配（输入 trim 小写）
 
-## site/viewer.html 槽（standard-worker）
-
-`{{SITE_TITLE}}` `{{TITLE}}` `{{AUTHORS}}` `{{LEVEL_LABEL}}` `{{COURSE}}` `{{DATE}}` `{{SUMMARY}}` `{{FILE_URL}}` `{{FILE_NAME}}` `{{FILE_KIND}}`（image|pdf|other）`{{BACK_URL}}`（`../../index.html`）
-- image → `<img>`；pdf → `<iframe>` + 下载链接；other → 下载链接
-- 自包含内联 `<style>`，token 值与下相同；不依赖 styles.css
-
-## 设计 token（两页共用值）
+## 设计 token（页面共用值）
 
 ```css
 --bg:#eeecea; --surface:#e4e1dd; --ink:#333231; --muted:#6b6763;

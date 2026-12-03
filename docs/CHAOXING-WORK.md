@@ -7,7 +7,7 @@
 
 ## 一、交什么
 
-把课程作业「我的 DeepSeek Harness」（个性化 DSH + 自制插件 + 断网可开的自包含介绍页）整理成一个**作品目录**：目录名即 id（小写字母/数字/连字符，建议 2026f-姓名拼音-mydsh），内含 meta.json 与作品文件。介绍页为 html 型；自制插件仓库可用 links 关联或单独一条 link 型作品。作业原文件名含学号，展出时须改名并去除页内学号。
+把课程作业「我的 DeepSeek Harness」（个性化 DSH + 自制插件 + 断网可开的自包含介绍页）整理成一个**作品目录**：目录名即 id（小写字母/数字/连字符，建议 2026f-姓名拼音-mydsh），内含 meta.json 与作品文件。作品本体只收 html（自包含介绍页）；自制插件仓库用 links 关联到卡片。作业原文件名含学号，展出时须改名并去除页内学号。
 
 meta.json 必填：title（标题）、authors（仅姓名数组）、level（undergrad 本科 / grad 硕士）、type（html 网页 / file 单文件 / link 外链）、date（YYYY-MM-DD）、summary（≤60 字，写作品本身，会显示在作品卡片上作为项目介绍）、consent（true 才发布）。可选：tags、entry、thumbnail、links（关联仓库等链接，≤3 项）、draft。
 
@@ -28,7 +28,7 @@ meta.json 必填：title（标题）、authors（仅姓名数组）、level（un
 ```text
 请把我的作品提交到课程作业展仓库 yhong91/ai-dsh-showcase（GitHub PR）。按以下要求与流程执行：
 1. 前置：确认当前会话工作目录是本任务的工作区（不是则停下让我切换）；gh auth status 检查 gh 登录；未登录先引导我完成 gh auth login --hostname github.com --git-protocol https --web。
-2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type、date、summary、consent:true）；consent 非 true 就停下问我。
+2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type=html、date、summary、consent:true）；consent 非 true 就停下问我。
 3. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
 4. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
 5. 若仓库已存在 works/<id>，停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。
