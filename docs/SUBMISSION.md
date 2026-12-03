@@ -90,17 +90,17 @@ PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你
 请把我的作品提交到课程作业展仓库 yhong91/ai-dsh-showcase（GitHub PR）。按以下要求与流程执行：
 1. 前置：确认当前会话工作目录是本任务的工作区（不是则停下让我切换）；gh auth status 检查 gh 登录；未登录先引导我完成 gh auth login --hostname github.com --git-protocol https --web。
 2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type=html、date、summary、consent:true）；consent 非 true 就停下问我。
-3. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
-4. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
-5. 若仓库已存在 works/<id>，停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。
-6. 在克隆目录跑 python3 scripts/build.py 校验（输出应包含我的作品）。
-7. 预览：打开克隆目录的 _site/index.html（或无头浏览器截全页图），看我的卡片挂在作品墙上的样子（标题/介绍/封面/关联链接），再打开 _site/works/<id>/ 检查介绍页断网渲染；把截图给我看，经我确认后才继续。
+3. 预览：python3 scripts/preview.py <作品目录>；打开生成的 <id>.preview.html（自包含单文件、断网可开），看我的卡片样子（封面/标签/介绍/关联链接），把截图给我看，经我确认后才继续；无需 fork、无需 build 整站。
+4. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
+5. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
+6. 若仓库已存在 works/<id>，停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。
+7. 在克隆目录跑 python3 scripts/build.py 校验（输出应包含我的作品）。
 8. git add works/<id>、git commit、git push -u origin submit/<id>。
-9. gh pr create --repo yhong91/ai-dsh-showcase --head <我的用户名>:submit/<id> --title "提交：<标题>（本科或硕士）"；body 按仓库 .github/PULL_REQUEST_TEMPLATE.md：填写作品信息并勾选 5 项必勾清单（同意相关项仅在我第 3 步确认后勾选）。
+9. gh pr create --repo yhong91/ai-dsh-showcase --head <我的用户名>:submit/<id> --title "提交：<标题>（本科或硕士）"；body 按仓库 .github/PULL_REQUEST_TEMPLATE.md：填写作品信息并勾选 5 项必勾清单（同意相关项仅在我第 4 步确认后勾选）。
 10. 只新增 works/ 下目录，不改动任何其他文件；完成后把 PR 链接报给我，并提醒我看 CI（Validate PR）与教师审核。
 ```
 
-预览即真实渲染：`_site/` 由同一个 build.py 生成，与线上完全一致；预览只在本地克隆目录，不会发布。介绍页请额外断网打开一次，确认自包含。
+预览是轻量的：`scripts/preview.py` 只渲染你的一张卡片（复用线上同一个 card_html），产出自包含单文件 HTML（封面内嵌、断网可开），**无需 fork、无需 build 整站**；输出在作品目录之外，不会被打进提交。想看整墙效果可选在第 7 步后打开克隆目录的 `_site/index.html`。介绍页请额外断网打开一次，确认自包含。
 
 DSH 完成后你会拿到 PR 链接；之后的 CI 与审核见 §6、§7。
 
