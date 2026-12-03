@@ -1,6 +1,6 @@
 # 接口契约 · ai-dsh-showcase
 
-所有实现者（含 agent）必须遵守本契约。仓库根：`/Users/yang/workspace/teaching/ai-dsh-showcase`。
+所有实现者（含 agent）必须遵守本契约。仓库根：`/Users/yang/workspace/teaching/ai_intro/ai-dsh-showcase`。
 设计依据：`.taste-skill/notes.md`（文案 deck 全文）、`.taste-skill/direction.json`（方向单）。
 技能规则：`/Users/yang/.dsh/skills/magpie-skills/.skills/design-taste-frontend/SKILL.md`（house rules）。
 
@@ -120,6 +120,13 @@
 
 on: push(main) + workflow_dispatch；permissions: contents read / pages write / id-token write；concurrency group pages cancel-in-progress；
 jobs: build（ubuntu-latest，actions/checkout@v4，actions/setup-python@v5 python-version 3.11，run `python scripts/build.py`，actions/upload-pages-artifact@v3 path `_site`）→ deploy（needs build，environment github-pages，actions/deploy-pages@v4）。
+
+## 提交链（GitHub PR，2026-12-03 用户选定）
+
+- `build.py --strict`：consent/draft 的「跳过」变为校验错误（非零退出），供 PR CI 使用；默认行为不变。
+- `.github/workflows/validate.yml`：on pull_request；范围守卫（diff 全为 works/ 下新增，无 D/M）+ `build.py --strict`。
+- `scripts/submit.py`：学生侧 gh 流程（校验 → fork → 分支 → 复制 → push → PR）；`--agree-consent` 必选。
+- `.github/PULL_REQUEST_TEMPLATE.md`：填写区 + 同意/隐私/范围必勾清单。
 
 ## 验收
 

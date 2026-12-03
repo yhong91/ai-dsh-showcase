@@ -1,0 +1,43 @@
+name: Validate PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 范围守卫（学生 PR 只允许新增 works/ 下目录）
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only origin/main...HEAD)"
+          outside="$(printf '%s\n' "$changed" | grep -v '^works/' || true)"
+          if [ -n "$outside" ]; then
+            echo "错误：学生 PR 只允许新增 works/ 下的作品目录，以下改动超出范围：" >&2
+            printf '%s\n' "$outside" >&2
+            exit 1
+          fi
+          deleted="$(git diff --name-only --diff-filter=D origin/main...HEAD)"
+          if [ -n "$deleted" ]; then
+            echo "错误：学生 PR 不允许删除文件：" >&2
+            printf '%s\n' "$deleted" >&2
+            exit 1
+          fi
+          modified="$(git diff --name-only --diff-filter=M origin/main...HEAD)"
+          if [ -n "$modified" ]; then
+            echo "错误：学生 PR 不允许修改已有文件（只能新增作品目录）：" >&2
+            printf '%s\n' "$modified" >&2
+            exit 1
+          fi
+      - name: 构建校验（strict，consent 必须为 true）
+        run: python scripts/build.py --strict

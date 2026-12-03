@@ -1,6 +1,6 @@
 # AGENTS.md — ai-dsh-showcase
 
-仓库维护规则（面向 agent）。仓库根：`/Users/yang/workspace/teaching/ai-dsh-showcase`。公开 GitHub Pages 静态画廊：DSH 作业展。
+仓库维护规则（面向 agent）。仓库根：`/Users/yang/workspace/teaching/ai_intro/ai-dsh-showcase`（2026-12-03 用户确认移入 ai_intro 工作区内，作为嵌套独立 git 仓库；工作区根仍不做 git 管理）。公开 GitHub Pages 静态画廊：DSH 作业展。
 
 ## 契约与设计依据（先读）
 
@@ -31,6 +31,13 @@ python3 scripts/build.py
 
 - `consent != true` 或 `draft == true` 的作品**不发布**：build 跳过并打印提示。
 - 校验失败（缺必填字段、非法枚举值、entry 缺失、id 重复）→ build 非零退出并报错，**不发布**。修好数据再合并。
+
+## 提交与审核（GitHub PR）
+
+- 学生提交走 PR：网页上传（fork → works/ 拖拽上传 → 新分支 → PR）或 `scripts/submit.py --agree-consent`；PR 模板同意声明必勾。
+- CI（`.github/workflows/validate.yml`）：PR 只允许新增 `works/` 下目录（无删除/修改）；`build.py --strict` 要求 consent。
+- 教师审核清单：同意声明与 meta consent 一致、authors 仅姓名、无隐私信息、作品能打开；通过后合并 → 自动发布。
+- 撤下：删作品目录并 push（站点与当前版本）；历史版本清理由教师另行处理，不向学生承诺「历史立即消失」。
 
 ## 隐私规则
 

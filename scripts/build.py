@@ -5,12 +5,13 @@
 仅 Python 标准库，兼容 3.9+。接口契约见 docs/CONTRACT.md。
 
 用法：
-    python3 scripts/build.py [--out DIR] [--template PATH]
+    python3 scripts/build.py [--out DIR] [--template PATH] [--strict]
 
 流程：读 config → 扫描校验 works/ → 清空重建输出目录 → 复制站点资源与
 档案照片 → 按类型处理作品（html 复制 / file 复制并生成 view.html /
 link 不复制）→ 写 works.json → 渲染 index 模板 → 打印统计。
 consent != true 或 draft == true 的作品跳过并提示；校验失败非零退出。
+--strict（PR CI 用）：上述跳过改为校验错误，非零退出；默认行为不变。
 """
 
 import argparse
@@ -174,8 +175,12 @@ def validate_meta(meta, wid, workdir):
     return errs, entry, thumb
 
 
-def scan_works(root):
-    """扫描 works/。返回 (作品列表, 跳过列表, 错误列表)。"""
+def scan_works(root, strict=False):
+    """扫描 works/。返回 (作品列表, 跳过列表, 错误列表)。
+
+    strict=True 时，consent != true 或 draft == true 不再跳过，
+    而是记为校验错误（供学生 PR 的 CI 门禁使用）。
+    """
     works, skipped, errors = [], [], []
     wroot = root / "works"
     if not wroot.is_dir():
@@ -207,8 +212,11 @@ def scan_works(root):
             continue
         reason = should_skip(meta)
         if reason:
-            skipped.append((wid, reason))
-            print("跳过 works/{}：{}".format(wid, reason))
+            if strict:
+                errors.append("works/{}: {}（--strict：提交的作品必须 consent=true 且非草稿）".format(wid, reason))
+            else:
+                skipped.append((wid, reason))
+                print("跳过 works/{}：{}".format(wid, reason))
             continue
         errs, entry, thumb = validate_meta(meta, wid, d)
         if errs:
@@ -434,6 +442,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="构建 ai-dsh-showcase 静态画廊（仅标准库）")
     ap.add_argument("--out", default=None, help="输出目录，默认仓库根 _site")
     ap.add_argument("--template", default=None, help="index 模板路径，默认 site/index.html")
+    ap.add_argument("--strict", action="store_true",
+                    help="consent!=true 或 draft=true 视为校验错误（PR CI 用）；默认跳过")
     args = ap.parse_args(argv)
 
     out = Path(args.out).resolve() if args.out else ROOT / "_site"
@@ -457,7 +467,7 @@ def main(argv=None):
         )
         return 1
 
-    works, skipped, errors = scan_works(ROOT)
+    works, skipped, errors = scan_works(ROOT, strict=args.strict)
     if errors:
         for e in errors:
             print("错误：" + e, file=sys.stderr)
