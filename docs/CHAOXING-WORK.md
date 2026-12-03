@@ -9,9 +9,9 @@
 
 把课程作业「我的 DeepSeek Harness」（个性化 DSH + 自制插件 + 断网可开的自包含介绍页）整理成一个**作品目录**：目录名即 id（小写字母/数字/连字符，建议 2026f-姓名拼音-mydsh），内含 meta.json 与作品文件。作品本体只收 html（自包含介绍页）；自制插件仓库用 links 关联到卡片。作业原文件名含学号，展出时须改名并去除页内学号。
 
-meta.json 必填：title（标题）、authors（仅姓名数组）、level（undergrad 本科 / grad 硕士）、type（html 网页 / file 单文件 / link 外链）、date（YYYY-MM-DD）、summary（≤60 字，写作品本身，会显示在作品卡片上作为项目介绍）、consent（true 才发布）。可选：tags、entry、thumbnail、links（关联仓库等链接，≤3 项）、draft。
+meta.json 必填：title（标题）、authors（仅姓名数组）、level（undergrad 本科 / grad 硕士）、type（固定 html）、date（YYYY-MM-DD）、summary（≤60 字，写作品本身，会显示在作品卡片上作为项目介绍）、consent（true 才发布）。可选：tags、entry（默认 index.html）、thumbnail、links（关联仓库等链接，≤3 项）、draft。
 
-三种类型：html = 自包含网页目录（index.html + 相对路径资源）；file = PDF/图片等单文件；link = 你自己仓库或页面的 URL。
+作品本体只有一种：html = 自包含介绍页目录（index.html + 相对路径资源，断网可开）；自制插件仓库用 links 关联到卡片，不单独成卡。
 
 ## 二、操作流程（按顺序做）
 

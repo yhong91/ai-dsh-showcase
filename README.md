@@ -31,7 +31,7 @@ AI Introduction（人工智能概论）课作业展：学生定制自己的 Deep
 | `title` | 作品标题 |
 | `authors` | 字符串数组，**仅姓名**（不写学号） |
 | `level` | `undergrad`（本科）或 `grad`（硕士） |
-| `type` | `html` / `file` / `link` |
+| `type` | 固定 `html`（自包含介绍页）；仓库用 `links` 关联 |
 | `date` | 完成日期，`YYYY-MM-DD` |
 | `summary` | 一句话简介，不超过 60 字 |
 | `consent` | `true` 表示本人同意公开署名展出；**必须为 `true` 才会发布** |
