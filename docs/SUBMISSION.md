@@ -17,7 +17,7 @@
 3. 作品与说明中不含凭据（Cookie、token、密码）、内部路径与他人隐私；
 4. 你知悉可以随时联系任课教师要求撤下（撤下范围见 §8）。
 
-PR 模板中有对应的必勾清单；`submit.py` 用 `--agree-consent` 旗标表示你确认以上声明。**未同意（`consent: false`）的作品不会被发布。**
+PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你的确认后逐项勾选。**未同意（`consent: false`）的作品不会被发布。**
 
 ## 1. 作品目录规范
 
@@ -65,26 +65,29 @@ PR 模板中有对应的必勾清单；`submit.py` 用 `--agree-consent` 旗标�
 
 隐私自查清单（提交前逐项过）：无学号/班级名单/成绩；无 Cookie/token/密码；无他人姓名与隐私；无课程内部材料（讲义、课件、点名册等不属于作业展）。
 
-## 2. 路线 A：让 DSH 代劳（推荐，最少步骤）
+## 2. 路线 A：交给 DSH 处理（推荐）
 
-前提：本机装有 GitHub CLI 且已登录（终端跑 `gh auth status` 能看到你的账号）。
+本仓库**不提供提交脚本**：提交动作由**你的 DSH** 按下述流程完成。你需要准备三样：
 
-```sh
-python3 scripts/submit.py /path/to/你的作品目录 --agree-consent
+1. **一次性 gh 登录**：让 DSH 跑 `gh auth status` 检查；未登录则按提示完成 `gh auth login --hostname github.com --git-protocol https --web`（浏览器输入一次性代码授权；凭据只存 gh/keyring）。
+2. **作品目录**：按 §1 整理（目录名即 id、内含 meta.json、`consent: true`）。
+3. **你的同意确认**：§0 的声明；DSH 必须先取得你的明确确认才勾选同意项。
+
+把下面这段指令原样复制给你的 DSH（替换 `<作品目录>` 与 `<id>` 两处占位）：
+
+```text
+请把我的作品提交到课程作业展仓库 yhong91/ai-dsh-showcase（GitHub PR）。按以下要求与流程执行：
+1. 前置：gh auth status 检查 gh 登录；未登录先引导我完成 gh auth login --hostname github.com --git-protocol https --web。
+2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type、date、summary、consent:true）；consent 非 true 就停下问我。
+3. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
+4. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
+5. 若仓库已存在 works/<id>，停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。
+6. 在克隆目录跑 python3 scripts/build.py 校验（输出应包含我的作品）；通过后 git add works/<id>、git commit、git push -u origin submit/<id>。
+7. gh pr create --repo yhong91/ai-dsh-showcase --head <我的用户名>:submit/<id> --title "提交：<标题>（本科或硕士）"；body 按仓库 .github/PULL_REQUEST_TEMPLATE.md：填写作品信息并勾选 5 项必勾清单（同意相关项仅在我第 3 步确认后勾选）。
+8. 只新增 works/ 下目录，不改动任何其他文件；完成后把 PR 链接报给我，并提醒我看 CI（Validate PR）与教师审核。
 ```
 
-在仓库根目录运行（或把 `scripts/submit.py` 换成它的绝对路径）。脚本会：本地校验 meta（consent 必须 true）→ fork 仓库（已存在则复用）→ 克隆到临时目录 → 建分支 `submit/<id>` → 复制作品目录 → 提交推送 → 创建 PR → 打印 PR 链接。全程只复制文件，**不执行你作品里的任何脚本**。
-
-`--agree-consent` 的含义 = 你确认 §0 的同意声明。不加该旗标脚本会打印声明并退出，不会提交。
-
-常见拒绝与处理：
-
-| 提示 | 处理 |
-| --- | --- |
-| 不能提交：consent 不为 true | 与作者确认同意后把 meta 的 consent 改 true |
-| id 冲突 | 目录改名（新 id）后重试 |
-| 未找到 gh / 登录失败 | 安装 gh 并 `gh auth login`，或改走路线 B |
-| meta 校验失败 | 按打印的字段错误逐项修正 |
+DSH 完成后你会拿到 PR 链接；之后的 CI 与审核见 §6、§7。
 
 ## 3. 路线 B：GitHub 网页上传（零安装，不需要 git）
 
@@ -135,7 +138,7 @@ PR 描述模板（`.github/PULL_REQUEST_TEMPLATE.md`）要求填写作品信息�
 - [ ] ④ meta.json 中 consent 为 true，且本地 `python3 scripts/build.py` 通过。
 - [ ] ⑤ 本 PR 仅新增 works/ 下的作品目录，不改动其他文件。
 
-路线 A 会自动预填作品信息并把 ①②③⑤ 标为已确认（④ 请你自行跑一次本地构建后勾选）。
+DSH 代提交时应按 meta 填写作品信息，并在取得你的确认后勾选；④ 需本地构建通过一次。
 
 ## 6. CI 会检查什么（Validate PR）
 

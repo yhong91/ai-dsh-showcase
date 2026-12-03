@@ -125,7 +125,7 @@ jobs: build（ubuntu-latest，actions/checkout@v4，actions/setup-python@v5 pyth
 
 - `build.py --strict`：consent/draft 的「跳过」变为校验错误（非零退出），供 PR CI 使用；默认行为不变。
 - `.github/workflows/validate.yml`：on pull_request；范围守卫（diff 全为 works/ 下新增，无 D/M）+ `build.py --strict`。
-- `scripts/submit.py`：学生侧 gh 流程（校验 → fork → 分支 → 复制 → push → PR）；`--agree-consent` 必选。
+- 学生提交由学生自己的 DSH 按 `docs/SUBMISSION.md` §2 指令流程执行（校验 → fork → 分支 → 复制 → push → PR）；仓库不提供提交脚本（2026-12-03 用户确认）。
 - `.github/PULL_REQUEST_TEMPLATE.md`：填写区 + 同意/隐私/范围必勾清单。
 
 ## 验收

@@ -36,7 +36,7 @@ python3 scripts/build.py
 
 ## 提交与审核（GitHub PR）
 
-- 学生提交走 PR：网页上传（fork → works/ 拖拽上传 → 新分支 → PR）或 `scripts/submit.py --agree-consent`；PR 模板同意声明必勾。
+- 学生提交走 PR：网页上传（fork → works/ 拖拽上传 → 新分支 → PR）或交给学生自己的 DSH 按 `docs/SUBMISSION.md` §2 指令流程执行（gh fork/clone/分支/push/PR）；仓库不提供提交脚本（2026-12-03 用户确认）；PR 模板同意声明必勾。
 - CI（`.github/workflows/validate.yml`）：PR 只允许新增 `works/` 下目录（无删除/修改）；`build.py --strict` 要求 consent。
 - 教师审核清单：同意声明与 meta consent 一致、authors 仅姓名、无隐私信息、作品能打开；通过后合并 → 自动发布。
 - 撤下：删作品目录并 push（站点与当前版本）；历史版本清理由教师另行处理，不向学生承诺「历史立即消失」。

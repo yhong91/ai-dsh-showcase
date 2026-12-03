@@ -28,9 +28,9 @@ AI Introduction（人工智能概论）课学生的作业展：本科与硕士�
 | `consent` | `true` 表示本人同意公开署名展出；**必须为 `true` 才会发布** |
 
 3. 可选字段：`tags`、`entry`（入口文件或链接）、`thumbnail`（封面图）、`draft`、`demo`。
-4. 提交 PR，两种方式任选：
+4. 提交 PR，以下方式任选（手动 gh CLI 命令见指南 §4）：
    - **网页上传（不需要 git）**：Fork 本仓库 → 在你的 fork 里进入 `works/` 目录 → Add file → Upload files，把整个作品文件夹拖进去（保留目录名）→ 提交到一个新分支 → 向本仓库发起 Pull Request，按模板逐条勾选同意声明。
-   - **DSH / 命令行**：让你的 DSH 运行 `python3 scripts/submit.py <作品目录> --agree-consent`（需已登录 gh）；脚本自动校验、fork、推送并建 PR。
+   - **交给 DSH（推荐）**：把 [docs/SUBMISSION.md](docs/SUBMISSION.md) §2 的「DSH 提交指令」复制给你的 DSH，它按流程校验、fork、推送并建 PR（需一次性 gh 登录）。
 5. CI 自动检查：PR 只新增 `works/` 下目录、`meta.json` 校验通过且 `consent: true`。
 6. 教师核对同意与内容后合并，站点自动构建发布。
 
