@@ -1,0 +1,13 @@
+{
+  "assignment": "dsh",
+  "level": "grad",
+  "type": "html",
+  "title": "教育技术文献证据整理助手",
+  "authors": [
+    "耿浩城"
+  ],
+  "repo": "https://github.com/Sutton2/lit-evidence-workbench",
+  "date": "2026-12-24",
+  "summary": "带页码引用的文献证据整理插件：固定字段抽取、缺失如实标注、四表导出 xlsx。",
+  "consent": true
+}
