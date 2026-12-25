@@ -1,0 +1,13 @@
+{
+  "assignment": "dsh",
+  "level": "grad",
+  "type": "html",
+  "title": "家园共育通知文案助手",
+  "authors": [
+    "唐茜"
+  ],
+  "repo": "https://github.com/2003-tangxi/dsh-plugin-home-school-notice",
+  "date": "2026-12-25",
+  "summary": "为幼儿园教师快速生成班级通知与孩子特殊情况消息的本地写作插件。",
+  "consent": true
+}

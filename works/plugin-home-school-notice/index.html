@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的 DeepSeek Harness — 家园共育通知文案助手</title>
+<meta name="author" content="唐茜">
+<meta name="description" content="DeepSeek Harness 课程作业：个人需求、配置清单、自制插件（含需求原文与测试调整）、一次实际使用与体会。单文件，离线可读。">
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FFFFFF;
+    --surface-2: #FBF9F4;
+    --ink: #22302F;
+    --muted: #6B7A78;
+    --line: #E3DED2;
+    --accent: #2E7D6B;
+    --accent-ink: #1D5A4D;
+    --accent-soft: #E7F1EC;
+    --warm: #C4763B;
+    --warm-soft: #F6EADF;
+    --danger: #B4473F;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(34, 48, 47, .06), 0 10px 28px rgba(34, 48, 47, .07);
+  }
+  [data-theme="dark"] {
+    --bg: #101617;
+    --surface: #192123;
+    --surface-2: #141B1D;
+    --ink: #E9F0EC;
+    --muted: #9DB0AA;
+    --line: #2B3739;
+    --accent: #7BCBB2;
+    --accent-ink: #A8E3CE;
+    --accent-soft: #1E2E2A;
+    --warm: #E0A06B;
+    --warm-soft: #2A231C;
+    --danger: #E68A80;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 28px rgba(0, 0, 0, .4);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--accent-ink); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  .skip {
+    position: absolute; left: -9999px; top: 0;
+    background: var(--surface); color: var(--ink);
+    padding: 10px 16px; border-radius: 0 0 10px 0; z-index: 50;
+  }
+  .skip:focus { left: 0; }
+  .wrap { width: min(100% - 40px, 1040px); margin: 0 auto; }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 380px at 12% -10%, var(--accent-soft), transparent 70%),
+      radial-gradient(700px 320px at 92% 0%, var(--warm-soft), transparent 70%),
+      var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-inner { padding: clamp(40px, 7vw, 84px) 0 clamp(32px, 5vw, 56px); }
+  .kicker {
+    margin: 0 0 14px;
+    font-size: 13px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.25;
+    letter-spacing: .01em;
+  }
+  .lede {
+    margin: 18px 0 0;
+    max-width: 46em;
+    font-size: clamp(16px, 1.6vw, 18px);
+    color: var(--muted);
+  }
+  .lede strong { color: var(--ink); }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px 24px;
+    margin: 32px 0 0;
+    padding: 20px 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .meta div { min-width: 0; }
+  .meta dt { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+  .meta dd { margin: 2px 0 0; font-weight: 600; }
+  .hero-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .button {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .button:active { transform: translateY(1px); }
+  .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .toc { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .toc .wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0; }
+  .toc a {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .toc a:hover { background: var(--accent-soft); color: var(--accent-ink); }
+
+  main { padding: clamp(36px, 6vw, 64px) 0 0; }
+  section { margin: 0 0 clamp(44px, 7vw, 72px); scroll-margin-top: 24px; }
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: clamp(22px, 2.6vw, 28px);
+    line-height: 1.35;
+  }
+  h2 .num {
+    font-size: 13px;
+    letter-spacing: .12em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h3 { margin: 28px 0 10px; font-size: 18px; line-height: 1.5; }
+  p { margin: 0 0 14px; max-width: 48em; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--accent); }
+  .note { font-size: 14px; color: var(--muted); }
+  blockquote {
+    margin: 18px 0;
+    padding: 16px 20px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 12px 12px 0;
+    color: var(--ink);
+  }
+  blockquote p:last-child { margin-bottom: 0; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 20px 0 8px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .env {
+    margin: 18px 0;
+    padding: 16px 20px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .env strong { color: var(--ink); }
+
+  .figure {
+    margin: 24px 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .figure img {
+    width: 100%;
+    border-radius: 10px;
+    cursor: zoom-in;
+    background: var(--surface-2);
+  }
+  .figure-scroll { overflow-x: auto; border-radius: 10px; }
+  .figure img:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .tag.warm-tag { background: var(--warm-soft); color: var(--warm); }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px 20px;
+    padding: 0;
+    margin: 18px 0;
+    list-style: none;
+  }
+  .features li {
+    position: relative;
+    padding-left: 24px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .features li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: .72em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .features strong { font-weight: 600; }
+
+  .callout {
+    margin: 22px 0;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--warm);
+    border-radius: 12px;
+    background: var(--warm-soft);
+    font-size: 14.5px;
+  }
+  .callout p { margin: 0; max-width: none; }
+  .callout strong { color: var(--ink); }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .table-hint { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; }
+  th, td { text-align: left; padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { background: var(--surface-2); font-weight: 600; font-size: 13.5px; color: var(--muted); letter-spacing: .02em; }
+  tr:last-child td { border-bottom: 0; }
+  .config td:first-child { white-space: nowrap; font-weight: 600; }
+
+  .quotes { list-style: none; counter-reset: q; padding: 0; margin: 18px 0; }
+  .quotes > li {
+    position: relative;
+    margin: 0 0 14px;
+    padding: 0 0 0 52px;
+  }
+  .quotes > li::before {
+    counter-increment: q;
+    content: "Q" counter(q);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 36px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .quotes p { margin: 0 0 4px; max-width: 44em; }
+  .quotes .said { font-weight: 600; }
+  .quotes .effect { font-size: 13.5px; color: var(--muted); }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 18px 0; }
+  .steps > li {
+    position: relative;
+    margin: 0 0 12px;
+    padding: 0 0 0 44px;
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [data-theme="dark"] .steps > li::before { color: #10201B; }
+
+  .refs { list-style: none; padding: 0; }
+  .refs li { margin: 10px 0; }
+  .refs span { display: block; font-size: 13.5px; color: var(--muted); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 28px 0 40px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  footer p { margin: 4px 0; max-width: none; }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: rgba(10, 16, 16, .86);
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox img {
+    max-width: min(1400px, 94vw);
+    max-height: 80vh;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .lightbox-caption { margin: 0; color: #E8EFEC; font-size: 13.5px; text-align: center; }
+  .lightbox-close {
+    border-color: rgba(255, 255, 255, .4);
+    background: transparent;
+    color: #fff;
+  }
+  .lightbox-close:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
+  body.is-zoomed { overflow: hidden; }
+
+  @media (max-width: 640px) {
+    .wrap { width: min(100% - 28px, 1040px); }
+    .meta { padding: 16px; }
+    figcaption { font-size: 12.5px; }
+    .figure-scroll img { min-width: 640px; }
+    .table-hint { display: block; }
+    .quotes > li { padding-left: 44px; }
+  }
+  @media print {
+    .toc, .hero-actions, .lightbox { display: none !important; }
+    body { background: #fff; color: #000; font-size: 12pt; }
+    .hero, main, footer { background: #fff; }
+    .figure, .card, .meta, .env { box-shadow: none; break-inside: avoid; }
+    section { break-inside: avoid-page; }
+    .table-hint { display: none !important; }
+    a { color: #000; text-decoration: none; }
+    a[href]::after { content: "（" attr(href) "）"; font-size: 9pt; color: #444; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <p class="kicker">DeepSeek Harness · 课程作业</p>
+    <h1>我的 DeepSeek Harness</h1>
+    <p class="lede">
+      我是学前教育专业的学生，在幼儿园实习时，每天都会遇到两类文字：面向全班的通知，和面向一位家长的特殊情况说明。正是这段实习经历让我想做一个小工具——<strong>家园共育通知文案助手</strong>，把这两件事变得更快、更有温度。它在 DSH 的创造模式里由 AI 帮我生成，我在实习时实际用过一轮，下面是完整的配置、制作与使用记录。
+    </p>
+    <dl class="meta">
+      <div><dt>姓名</dt><dd>唐茜</dd></div>
+      <div><dt>完成日期</dt><dd>2026年12月</dd></div>
+      <div><dt>作品形式</dt><dd>自制插件（侧栏入口 + 主面板）＋自制智能体预设</dd></div>
+    </dl>
+    <div class="hero-actions">
+      <button class="button" id="theme-toggle" type="button" aria-pressed="false">切换深色</button>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页面目录">
+  <div class="wrap">
+    <a href="#me">01 我的 DeepSeek Harness</a>
+    <a href="#config">02 我的配置清单</a>
+    <a href="#plugin">03 我自己制作的插件</a>
+    <a href="#usage">04 一次实际使用</a>
+    <a href="#thoughts">05 使用体会</a>
+    <a href="#refs">06 参考资料与说明</a>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+
+  <section id="me">
+    <h2><span class="num">01</span>我的 DeepSeek Harness</h2>
+    <p>幼儿教师的日常工作有两类固定文字：<strong>班级通知</strong>（活动、放假、注意事项）和<strong>个别沟通</strong>（孩子磕碰、争执、身体不适）。前者发给全班，后者只发给一位家长，语气和分寸完全不同。实习时写一条通知要十几分钟，写个别沟通更慢——怕说错，也怕显得冷。</p>
+    <div class="cards">
+      <article class="card">
+        <h3>我的需求</h3>
+        <p>实习时要独立完成班级通知和家长沟通：希望能快速写出可以交给带班老师确认的文字；语气温柔但有分寸；不泄露其他孩子的信息；不依赖网络。</p>
+      </article>
+      <article class="card">
+        <h3>主要用途</h3>
+        <p>班级通知（亲切版 / 正式版）与孩子特殊情况说明（私聊），都在左侧栏入口里完成。</p>
+      </article>
+      <article class="card">
+        <h3>想要的工作台特色</h3>
+        <p>侧栏随手可开；模板即时生成；两套语气；落款与当天日期自动靠右；数据只留本机。</p>
+      </article>
+    </div>
+    <div class="env">
+      <strong>运行环境与制作方式：</strong>DeepSeek Harness Desktop（Windows），插件与智能体预设都安装在当前配置档。制作在 DSH 的<strong>创造模式</strong>会话中完成：由 AI 编写插件、写系统提示词并安装；作为学前教育专业的学生，我负责提出需求、验收结果和修改文案——这正是本作业要求的制作方式。
+    </div>
+  </section>
+
+  <section id="config">
+    <h2><span class="num">02</span>我的配置清单</h2>
+    <p>下面是我实际安装和使用的全部内容。没有为了凑数量安装其它插件、技能或 MCP；未配置的类别如实写明。</p>
+    <div class="table-wrap">
+      <table class="config">
+        <thead>
+          <tr><th>类别</th><th>名称</th><th>来源 / 制作方式</th><th>用途与使用情况</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>插件</td>
+            <td>家园共育通知文案助手<br><span class="note">包名 @local/quick-notes</span></td>
+            <td><strong>自己用创造模式制作</strong>：在创造模式会话中由 AI 编写浏览器侧界面与宿主侧记录，并安装进当前配置档。</td>
+            <td>左侧栏图标入口 + 主面板；班级通知、孩子特殊情况两条链路都已实际使用，截图见第 3、4 节。</td>
+          </tr>
+          <tr>
+            <td>智能体预设</td>
+            <td>家园共育通知文案助手<br><span class="note">预设 id：home-school-notice</span></td>
+            <td><strong>自己用创造模式制作</strong>：由 AI 编写系统提示词并注册为 DSH 智能体预设。</td>
+            <td>新建对话时可选；聊天里说明事由即可按提示词写两种文案。已测试，会调用模型。</td>
+          </tr>
+          <tr>
+            <td>技能</td>
+            <td>内置 dsh-doc（未自装技能）</td>
+            <td>系统自带。</td>
+            <td>制作时查询 DSH 插件与预设文档；「自装技能」暂未配置。</td>
+          </tr>
+          <tr>
+            <td>MCP</td>
+            <td>暂未配置</td>
+            <td>—</td>
+            <td>本次需求不需要外部服务，未接入。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">说明：面板内的生成在本机按模板拼装，不联网、不调用模型；智能体预设属于聊天功能，会调用模型，可能产生网络与费用成本。</p>
+    <div class="callout">
+      <p><strong>为什么只有这几项：</strong>作业不以数量为评价标准。我的场景只需要一个能随时打开的写作入口，所以把精力放在把一个插件做扎实——文案、排版、边界和可访问性都反复调过。</p>
+    </div>
+  </section>
+
+  <section id="plugin">
+    <h2><span class="num">03</span>我自己制作的插件</h2>
+
+    <h3>3.1 名称与用途</h3>
+    <p>名称：<strong>家园共育通知文案助手</strong>。点开左侧栏入口进入主面板，顶部可切换两种生成类型：</p>
+    <ul class="features">
+      <li><strong>班级通知：</strong>填班级、主题、时间、地点、家长配合事项和落款，生成亲切版与正式版，文末落款和当天日期右对齐。</li>
+      <li><strong>孩子特殊情况：</strong>填孩子称呼、发生了什么、老师当时的处理、孩子现在的状态、需要家长留意的事，生成一条发给个别家长的私聊消息，不带落款和日期。</li>
+    </ul>
+
+    <h3>3.2 制作原因</h3>
+    <p>实习时我发现，幼儿园老师写通知的时间成本很高，而且「温柔」很难拿捏：太随意不正式，太公文化又显得冷。现成工具很难同时满足「两种语气」「两种场景」「不联网」。所以我决定自己做一个，放在每天都会打开的左侧栏里。</p>
+
+    <h3>3.3 向 AI 提出的需求（原文）</h3>
+    <p>下面是我在对话里实际提出的要求，按时间顺序排列。整个插件没有写一行代码，全部由创造模式里的 AI 完成；我负责提需求、验收和改文案。</p>
+    <ol class="quotes">
+      <li><p class="said">创建一个带左侧栏入口的 DSH 插件。</p><p class="effect">结果：有了侧栏入口和主面板的骨架。</p></li>
+      <li><p class="said">给刚刚生成的插件命名为：家园共育通知文案助手。</p><p class="effect">结果：侧栏标签、面板标题、插件页名称统一。</p></li>
+      <li><p class="said">填写插件描述（简介）：专为幼儿园教师设计，快速生成发给家长的班级通知，支持亲切版、正式版两种风格。</p><p class="effect">结果：写进插件页简介，中英文各一份。</p></li>
+      <li><p class="said">文案太生硬了，距离感太强，不够温暖，需要保留幼儿教师温柔的感觉，不要写成冰冷的通知。</p><p class="effect">结果：重写亲切版——短句、招呼、语气词，禁用「现将」「特此」等公文词。</p></li>
+      <li><p class="said">需要添加一个重新生成的按钮。</p><p class="effect">结果：每种语气准备 3 套说法，点一次换一版措辞。</p></li>
+      <li><p class="said">加一个板块：如果孩子在幼儿园遇到了什么特殊情况，需要给家长发消息生成文案。</p><p class="effect">结果：新增「孩子特殊情况」模式。</p></li>
+      <li><p class="said">孩子特殊情况那一栏不需要落款和时间。</p><p class="effect">结果：该模式隐藏落款字段，输出不写日期。</p></li>
+      <li><p class="said">落款放在文章最后靠右对齐，加上当天发通知的日期。</p><p class="effect">结果：文末落款块右对齐，日期按当天自动生成。</p></li>
+    </ol>
+
+    <h3>3.4 功能与截图</h3>
+    <figure class="figure">
+      <div class="figure-scroll">
+        <img class="zoom" src="assets/fig1.svg" alt="侧栏入口位置示意：左侧栏图标列表中的第三个图标被高亮，旁边标注入口名称" width="640" height="220" data-caption="图1 侧栏入口位置" tabindex="0">
+      </div>
+      <figcaption>图1　入口在左侧栏图标列表（「插件」「日程」之后）；收起侧栏时只显示图标。<span class="tag">示意图</span></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <div class="figure-scroll">
+        <img class="zoom" src="assets/shot1.webp" alt="班级通知表单截图：班级、通知主题、时间、地点、家长配合事项和落款" width="1475" height="768" data-caption="图2 班级通知表单" tabindex="0">
+      </div>
+      <figcaption>图2　班级通知表单：班级、主题、时间、地点、三条配合事项与落款。<span class="tag warm-tag">真实截图</span></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <div class="figure-scroll">
+        <img class="zoom" src="assets/shot2.webp" alt="亲切版输出截图：招呼开头，正文带出时间地点，结尾关心与感谢，文末右侧是落款和当天日期" width="1385" height="747" data-caption="图3 亲切版输出" tabindex="0">
+      </div>
+      <figcaption>图3　亲切版输出：像老师在家长群说话，落款与当天日期在文末右侧。<span class="tag warm-tag">真实截图</span></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <div class="figure-scroll">
+        <img class="zoom" src="assets/shot3.webp" alt="正式版输出截图：标题、各位家长、时间地点分条、三条配合事项、致谢与特此通知，文末右侧落款和日期" width="1379" height="809" data-caption="图4 正式版输出" tabindex="0">
+      </div>
+      <figcaption>图4　正式版输出：同一组信息的公文写法，结尾先致谢再「特此通知」。<span class="tag warm-tag">真实截图</span></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <div class="figure-scroll">
+        <img class="zoom" src="assets/shot4.webp" alt="孩子特殊情况表单截图：孩子称呼、孩子现在的状态、发生了什么、老师当时的处理、需要家长配合或留意的事" width="1463" height="834" data-caption="图5 孩子特殊情况表单" tabindex="0">
+      </div>
+      <figcaption>图5　孩子特殊情况表单：五个字段都写成一两句完整的话。<span class="tag warm-tag">真实截图</span></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <div class="figure-scroll">
+        <img class="zoom" src="assets/shot5.webp" alt="孩子特殊情况消息截图：先问候，再说明情况、处理、现状、家长配合事项，最后关心与感谢，没有落款和日期" width="1439" height="533" data-caption="图6 孩子特殊情况消息" tabindex="0">
+      </div>
+      <figcaption>图6　特殊情况消息：先事实、再处理、再现状，最后关心与感谢，没有落款和日期。<span class="tag warm-tag">真实截图</span></figcaption>
+    </figure>
+    <p class="note">图2–图6 为实际使用时的真实截图；为保护隐私，班级、幼儿称呼与老师落款均为示例化名。图1 为入口位置示意图。</p>
+
+    <h3>3.5 测试中发现的问题和调整</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>发现的问题</th><th>原因</th><th>调整</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>第一版文案生硬，像公文</td>
+            <td>模板把用户填的半句话拼在固定句子上（「关于……：」）</td>
+            <td>改成老师写完整句子，模板只负责问候、过渡和收尾；用短句与语气词替代公文词</td>
+            <td>读起来像老师在家长群说话</td>
+          </tr>
+          <tr>
+            <td>点「重新生成」没有变化</td>
+            <td>每种语气只有一套模板</td>
+            <td>各写 3 套问候、过渡、关心与结尾，点击循环切换</td>
+            <td>每次点击都能换一种说法</td>
+          </tr>
+          <tr>
+            <td>特殊情况消息也带落款和日期</td>
+            <td>沿用了通知的收尾方式</td>
+            <td>该模式隐藏落款字段，输出去掉落款与日期</td>
+            <td>更像老师本人发的私聊</td>
+          </tr>
+          <tr>
+            <td>落款贴在左边，不像一张通知</td>
+            <td>结果区是纯文本框，只能整体对齐</td>
+            <td>结果区改成可排版区块，落款与日期单独成块、右对齐</td>
+            <td>复制到文档后排版正确</td>
+          </tr>
+          <tr>
+            <td>深色主题下输入框几乎看不见</td>
+            <td>浅色主题的背景与边框颜色太接近</td>
+            <td>边框和悬停改用宿主主题令牌，聚焦时用边框提示</td>
+            <td>深浅色都清晰可辨</td>
+          </tr>
+          <tr>
+            <td>刷新后回到对话，以为内容丢了</td>
+            <td>面板不会被自动恢复</td>
+            <td>表单内容保存在浏览器本地；重新点开入口即恢复</td>
+            <td>内容不丢，只需再点一次入口</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.6 来源与个人改动</h3>
+    <ul>
+      <li><strong>原创：</strong>插件包、界面与文案模板均为本次在创造模式中由 AI 生成，没有复制任何第三方插件代码。</li>
+      <li><strong>参考：</strong>DSH 官方文档与内置 dsh-doc 技能；未使用作业参考文章里的社区插件。</li>
+      <li><strong>我负责的部分：</strong>提出需求、确定文案口径（温柔但有分寸）、逐条验收截图中的输出，并给出下一轮修改意见。</li>
+    </ul>
+  </section>
+
+  <section id="usage">
+    <h2><span class="num">04</span>一次实际使用</h2>
+    <div class="callout">
+      <p><strong>任务：</strong>实习班级小一班 12 月 15 日亲子运动会，需要一份发到家长群的通知；同一天，班里的花花在课间与同伴争执时被推倒、手划破，需要单独给家长发一条说明。</p>
+    </div>
+    <p>用到的功能：班级通知（亲切版 / 正式版）、重新生成、复制文案、落款与当天日期；孩子特殊情况（五个字段完整填写）。</p>
+    <ol class="steps">
+      <li>在「班级通知」里填班级「小一班」、主题「亲子运动会」、时间「12月15日」、地点「幼儿园操场」，逐行写三条准备事项，落款「Y老师」（图2）。</li>
+      <li>先看亲切版：确认开头是招呼、时间地点放在第二段、结尾有关心和感谢，语气像自己会说的话（图3）。</li>
+      <li>切到正式版核对同一组信息：时间、地点、三条事项、结尾致谢都一致（图4）。两份文案分别用「复制文案」交给带班老师确认，再由老师发到家长群。</li>
+      <li>下午遇到花花的情况：切到「孩子特殊情况」，填写孩子称呼、发生了什么、老师当时的处理、孩子现在的状态、需要家长留意的事（图5）。</li>
+      <li>生成私聊消息，确认没有落款和日期、事实与处理能对上、结尾是关心和感谢；交给带班老师确认后，单独发给花花家长（图6）。</li>
+    </ol>
+    <p><strong>结果：</strong>班级通知两版一次成稿，只改了一处措辞；私聊消息从输入到确认约五分钟。两份文字都在带班老师确认后发出，没有再改。</p>
+    <h3>需要人工检查的地方</h3>
+    <ul>
+      <li>时间、地点、班级名是否与园方安排一致；</li>
+      <li>事件描述、伤情与处理是否与保健记录一致，不夸大也不隐瞒；</li>
+      <li>是否需要电话沟通或请家长接回，而不是只发文字；</li>
+      <li>是否涉及其他孩子的信息（本次只写「其他孩子」，未写名字）；</li>
+      <li>发送前通读一遍，确认像自己说的话；实习阶段先请带班老师过目，再由老师发给家长。</li>
+    </ul>
+  </section>
+
+  <section id="thoughts">
+    <h2><span class="num">05</span>使用体会</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>最有帮助：侧栏入口 + 即时生成</h3>
+        <p>实习时写一条通知从十几分钟缩短到两三分钟。模板稳定，不会因为累就写得走样；落款和日期不再需要手动摆。</p>
+      </article>
+      <article class="card">
+        <h3>语气比格式难</h3>
+        <p>温柔不是加一句「亲爱的家长」，而是短句、具体动词和一句关心。这个认识直接改变了模板的写法。</p>
+      </article>
+      <article class="card">
+        <h3>目前的不足</h3>
+        <p>模板固定，遇到复杂情况仍要自己改；没有接入技能和 MCP；截图要手动整理；智能体预设会调用模型，有网络与费用成本。</p>
+      </article>
+      <article class="card">
+        <h3>未来想改进</h3>
+        <p>让预设与面板配合：模板出初稿、模型做二次改写；增加放假、饮食、活动报名等模板；支持一键复制成图片，直接发群。</p>
+      </article>
+    </div>
+    <blockquote>
+      <p>这次作业最大的收获，是学会把「我觉得不好用」翻译成一条条可执行的需求：文案太生硬 → 改句式；没有落款 → 加落款块；日期不对 → 取当天。AI 能写代码，但需求是否准确，仍然由人决定。</p>
+    </blockquote>
+  </section>
+
+  <section id="refs">
+    <h2><span class="num">06</span>参考资料与说明</h2>
+    <ul class="refs">
+      <li>
+        <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener noreferrer">DeepSeek Harness（GitHub）</a>
+        <span>插件、预设与槽位机制的文档与源码，制作时查阅。</span>
+      </li>
+      <li>
+        <a href="https://react.dev" target="_blank" rel="noopener noreferrer">React 官方文档</a>
+        <span>浏览器侧界面用 React 构建（未使用 JSX，全部通过 createElement 组织组件）。</span>
+      </li>
+      <li>
+        <a href="https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat" target="_blank" rel="noopener noreferrer">MDN：Intl.DateTimeFormat</a>
+        <span>落款日期按界面语言格式化：中文为「2026年12月1日」，英文为「1 December 2026」。</span>
+      </li>
+      <li>
+        <span>课程参考文章：《DeepSeek Harness 与插件社区共同成长》《DeepSeek Harness 创造模式 Demo 提示词合集》——按作业要求阅读，未安装其中的社区插件。</span>
+      </li>
+    </ul>
+    <p class="note">参考链接为外部地址，打开时需要联网；本页正文、样式与图片均内嵌，断网也能完整显示。</p>
+
+    <div class="callout">
+      <p><strong>文件与素材说明：</strong>本页是单个 HTML 文件，CSS 与 JavaScript 写在页内；1 张入口示意图（SVG）与 5 张真实截图（WebP）以 Base64 Data URL 内嵌，不依赖本地文件，也不加载在线字体、脚本或图片。截图中的班级、幼儿称呼与老师落款均为示例化名，不包含 API Key、密码或私人对话；页面已在断网环境下打开验证。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>《我的 DeepSeek Harness》课程作业 · 家园共育通知文案助手</p>
+    <p>姓名 唐茜 · 2026年12月</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="button lightbox-close" id="lightbox-close" type="button">关闭</button>
+  <img id="lightbox-img" alt="">
+  <p class="lightbox-caption" id="lightbox-caption"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var themeButton = document.getElementById('theme-toggle');
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var stored = null;
+  try { stored = window.localStorage.getItem('dsh-homework-theme'); } catch (error) { stored = null; }
+
+  function applyTheme(theme) {
+    if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+    if (themeButton) {
+      themeButton.textContent = theme === 'dark' ? '切换浅色' : '切换深色';
+      themeButton.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    }
+  }
+
+  var initial = stored === 'dark' || stored === 'light'
+    ? stored
+    : (media && media.matches ? 'dark' : 'light');
+  applyTheme(initial);
+
+  if (themeButton) {
+    themeButton.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { window.localStorage.setItem('dsh-homework-theme', next); } catch (error) { /* 离线文件可能禁用存储 */ }
+    });
+  }
+
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightbox-img');
+  var lightboxCaption = document.getElementById('lightbox-caption');
+  var closeButton = document.getElementById('lightbox-close');
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    document.body.classList.remove('is-zoomed');
+    if (lightboxImg) lightboxImg.removeAttribute('src');
+  }
+
+  function openLightbox(image) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = image.getAttribute('src');
+    lightboxImg.alt = image.getAttribute('alt') || '';
+    if (lightboxCaption) lightboxCaption.textContent = image.getAttribute('data-caption') || '';
+    lightbox.hidden = false;
+    document.body.classList.add('is-zoomed');
+    if (closeButton) closeButton.focus();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('img.zoom'), function (image) {
+    image.addEventListener('click', function () { openLightbox(image); });
+    image.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openLightbox(image);
+      }
+    });
+  });
+
+  if (closeButton) closeButton.addEventListener('click', closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener('click', function (event) {
+      if (event.target === lightbox) closeLightbox();
+    });
+  }
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && lightbox && !lightbox.hidden) closeLightbox();
+  });
+})();
+</script>
+</body>
+</html>
