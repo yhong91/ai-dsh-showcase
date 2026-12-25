@@ -1,0 +1,13 @@
+{
+  "assignment": "dsh",
+  "title": "学前教育文献筛选工作台",
+  "authors": [
+    "郑诗淼"
+  ],
+  "level": "grad",
+  "type": "html",
+  "repo": "https://github.com/agjaa47-bot/preschool-literature-desk",
+  "date": "2026-12-25",
+  "summary": "用自制插件按课题初筛学前教育文献，在不同研究方向之间保留阅读进度和笔记。",
+  "consent": true
+}
