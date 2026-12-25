@@ -1,0 +1,13 @@
+{
+  "assignment": "dsh",
+  "title": "倒一下脑子：我的 DeepSeek Harness 收件箱工作台",
+  "authors": [
+    "蔡瑾文"
+  ],
+  "level": "grad",
+  "type": "html",
+  "repo": "https://github.com/YUNCHEYA/dsh-inbox-brain",
+  "date": "2026-12-09",
+  "summary": "自制 DSH 插件 inbox-brain：收件箱 + 按天日历，支持双泳道、依赖链与耗能灰区。",
+  "consent": true
+}
