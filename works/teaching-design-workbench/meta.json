@@ -1,0 +1,12 @@
+{
+  "assignment": "dsh",
+  "level": "grad",
+  "type": "html",
+  "title": "教学设计工作台",
+  "authors": ["刘嘉琦"],
+  "repo": "https://github.com/liu-jiaqi-lab/teaching-design-workbench",
+  "date": "2026-12-25",
+  "summary": "在 DeepSeek Harness 侧栏解析教材、生成并修改三套教学设计，用网络典型案例并导出 Word。",
+  "consent": true
+
+}
