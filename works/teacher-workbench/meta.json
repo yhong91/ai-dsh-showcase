@@ -1,0 +1,13 @@
+{
+  "assignment": "dsh",
+  "title": "教师工作台与批量批改试卷",
+  "authors": [
+    "王景涛"
+  ],
+  "level": "grad",
+  "type": "html",
+  "repo": "https://github.com/Jingtaott/dsh-exam-grader",
+  "date": "2026-12-25",
+  "summary": "用 DSH 搭建教师工作台，并自制批量批改试卷插件，支持图片、DOCX 与 AI 评分。",
+  "consent": true
+}
