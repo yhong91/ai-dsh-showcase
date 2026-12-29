@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="词卡 WordCards：在 DeepSeek Harness 侧栏里背单词的自制插件，支持翻卡复习、间隔安排和右键收录。">
+  <title>词卡 WordCards · 在 DSH 里背单词</title>
+  <style>
+    :root {
+      --bg: #f3eee3;
+      --paper: #fffdf8;
+      --ink: #1c2233;
+      --muted: #646b7e;
+      --line: #e7ddca;
+      --indigo: #4657d8;
+      --indigo-dark: #23318f;
+      --indigo-soft: #e9ecff;
+      --warm: #f5b85e;
+      --green: #17855d;
+      --shadow: 0 22px 55px rgba(53, 42, 21, .11);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 2%, rgba(245, 184, 94, .22), transparent 26rem),
+        radial-gradient(circle at 92% 18%, rgba(70, 87, 216, .12), transparent 30rem),
+        var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.75;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 48px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      gap: 32px;
+      align-items: center;
+      padding: 46px 48px 42px;
+      background: var(--paper);
+      border: 1px solid rgba(101, 76, 35, .11);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -80px;
+      top: -100px;
+      border: 34px solid rgba(70, 87, 216, .08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .6);
+      font-size: 13px;
+      letter-spacing: .04em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warm);
+      box-shadow: 0 0 0 4px rgba(245, 184, 94, .18);
+    }
+
+    .eyebrow img {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+    }
+
+    .hero h1 {
+      margin: 25px 0 8px;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: clamp(3.2rem, 7vw, 5.4rem);
+      line-height: 1;
+      letter-spacing: -.055em;
+    }
+
+    .hero h1 span {
+      display: block;
+      margin-top: 8px;
+      color: var(--indigo);
+      font-size: .52em;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: .005em;
+    }
+
+    .tagline {
+      margin: 22px 0 4px;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 1.42rem;
+      line-height: 1.6;
+    }
+
+    .hero-copy > p:not(.tagline) {
+      max-width: 34em;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 25px;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      border: 1px solid #ddd6ff;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(70, 87, 216, .25);
+    }
+
+    .btn-secondary {
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .shot {
+      margin: 0;
+      padding: 12px;
+      border-radius: 20px;
+      background: #181b29;
+      box-shadow: 0 18px 38px rgba(22, 25, 41, .2);
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    .shot figcaption {
+      padding: 10px 4px 1px;
+      color: #c5cae0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .hero .shot { transform: rotate(1.2deg); }
+
+    main { padding-top: 54px; }
+
+    .section { margin: 0 0 66px; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .section-num {
+      color: var(--indigo);
+      font-family: Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 500;
+      letter-spacing: -.02em;
+    }
+
+    .section-lead {
+      max-width: 48rem;
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.03rem;
+    }
+
+    .paper-card {
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 12px 34px rgba(53, 42, 21, .06);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .prose p { margin: 0 0 15px; }
+    .prose p:last-child { margin-bottom: 0; }
+
+    .pull-quote {
+      padding: 25px 26px;
+      border-left: 4px solid var(--warm);
+      border-radius: 0 18px 18px 0;
+      background: #fff7e8;
+    }
+
+    .pull-quote p {
+      margin: 0;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 1.24rem;
+      line-height: 1.75;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 17px 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--indigo-dark);
+      font-family: Georgia, serif;
+      font-size: 1.7rem;
+      line-height: 1.1;
+    }
+
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .config-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      color: #6e5a34;
+      background: #fbf5e9;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    td { font-size: .95rem; }
+    td:first-child { font-weight: 700; color: var(--indigo-dark); }
+    tr:last-child td { border-bottom: 0; }
+
+    .note-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: baseline;
+      margin-top: 16px;
+      padding: 15px 19px;
+      border: 1px dashed #cdbf9c;
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .45);
+      font-size: .92rem;
+    }
+
+    .note-strip strong { color: #7a5b24; }
+
+    .plugin-panel {
+      padding: 36px;
+      border-radius: 30px;
+      color: #f4f5ff;
+      background:
+        radial-gradient(circle at 90% 4%, rgba(103, 121, 255, .35), transparent 26rem),
+        linear-gradient(135deg, #161a2d, #222748);
+      box-shadow: 0 24px 55px rgba(27, 31, 58, .2);
+    }
+
+    .plugin-panel .section-head { margin-bottom: 12px; }
+    .plugin-panel .section-num { color: #c5ccff; }
+    .plugin-panel h2 { color: #fff; }
+    .plugin-panel .section-lead { color: #c9cde4; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 27px 0 28px;
+    }
+
+    .feature {
+      padding: 20px 20px 21px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, .065);
+    }
+
+    .feature h3 {
+      margin: 0 0 7px;
+      color: #fff;
+      font-size: 1.02rem;
+    }
+
+    .feature p {
+      margin: 0;
+      color: #c5cbe6;
+      font-size: .9rem;
+      line-height: 1.75;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: .92fr 1.08fr;
+      gap: 26px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .plugin-panel .shot { background: #0e1220; }
+    .plugin-panel .shot figcaption { color: #afb6d6; }
+
+    .install {
+      padding: 22px 24px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, .055);
+    }
+
+    .install h3 { margin: 0 0 10px; color: #fff; font-size: 1rem; }
+
+    .install ol {
+      margin: 0;
+      padding-left: 1.2em;
+      color: #c9cde4;
+      font-size: .9rem;
+    }
+
+    .install li + li { margin-top: 6px; }
+    .install a { color: #fff; text-decoration-color: #8b98ff; }
+
+    .use-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .use-card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 10px 25px rgba(53, 42, 21, .05);
+    }
+
+    .use-card .step {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 14px;
+      border-radius: 50%;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-family: Georgia, serif;
+      font-weight: 700;
+    }
+
+    .use-card h3 { margin: 0 0 10px; font-size: 1.1rem; }
+    .use-card p { margin: 0; color: var(--muted); font-size: .94rem; }
+
+    .use-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .use-gallery .shot { background: #181b29; }
+
+    .evidence-caption {
+      margin: 14px 2px 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .compare-card {
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+    }
+
+    .compare-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .compare-card p { margin: 0; color: var(--muted); }
+
+    .compare-card.now { border-color: #cfd8ff; background: #f4f6ff; }
+    .compare-card.now h3 { color: var(--indigo-dark); }
+
+    .limits {
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .limits li {
+      display: flex;
+      gap: 12px;
+      padding: 9px 0;
+      color: var(--muted);
+    }
+
+    .limits li::before {
+      content: "·";
+      color: var(--warm);
+      font-weight: 900;
+      font-size: 1.4rem;
+      line-height: 1.1;
+    }
+
+    .end-quote {
+      margin: 28px 0 0;
+      padding: 26px 30px;
+      border-radius: 20px;
+      background: #fff7e8;
+      color: #5e4317;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 1.2rem;
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 24px 2px 0;
+      border-top: 1px solid rgba(117, 91, 43, .18);
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    footer a { color: var(--indigo-dark); }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding: 34px 28px 30px; }
+      .hero .shot { transform: none; }
+      .two-col, .panel-grid, .use-grid, .compare { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .use-gallery { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 24px, 1120px); padding-top: 18px; }
+      .hero { padding: 26px 20px 22px; border-radius: 22px; }
+      .hero h1 { font-size: 3.3rem; }
+      .paper-card, .plugin-panel { padding: 24px 20px; border-radius: 22px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .stat-row { grid-template-columns: 1fr; }
+      .pull-quote { padding: 19px 20px; }
+      .pull-quote p { font-size: 1.1rem; }
+      .end-quote { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><img src="assets/icon.svg" alt="">我的 DeepSeek Harness · 个人作品</div>
+        <h1>词卡<span>WordCards</span></h1>
+        <p class="tagline">把生词从阅读里，接进复习里。</p>
+        <p>一个装在 DeepSeek Harness 侧栏里的英语单词插件：翻卡复习、间隔安排、右键收录，确认后再进词库。</p>
+        <div class="chips">
+          <span class="chip">DSH 插件</span>
+          <span class="chip">翻卡复习</span>
+          <span class="chip">1 · 2 · 4 · 7 · 15 · 30 · 60 天</span>
+          <span class="chip">本地存储</span>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="#plugin">看看插件</a>
+          <a class="btn btn-secondary" href="https://github.com/boinexdoor/dsh-wordcards" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="assets/review.png" alt="词卡 WordCards 的复习界面：显示单词 plead 和显示释义按钮">
+        <figcaption>复习页：先回忆，再显示释义。</figcaption>
+      </figure>
+    </header>
+
+    <main>
+      <section class="section" id="dsh">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <h2>我的 DSH</h2>
+        </div>
+        <div class="two-col">
+          <div class="paper-card prose">
+            <p>我平时用 DSH 写代码、做作业、整理文档和查资料。桌面版把对话、文件、终端和插件放在同一个工作区里，所以我更愿意把学习工具也接进来，而不是在另一个应用里重新开一套流程。</p>
+            <p>这次的想法很小：读到一个不认识的英文词时，复制、切到词典、再记进笔记本，太麻烦。于是我把「背单词」做成一个 DSH 插件，让收录只要一次右键。</p>
+            <p>做这个小工具的过程也很直接：先写清楚要解决的事情，再在 DSH 里读代码、改文件、运行页面，遇到问题就继续问、继续验证。</p>
+          </div>
+          <div>
+            <div class="pull-quote">
+              <p>「工具应该出现在学习正在发生的地方，而不是要求人再走过去。」</p>
+            </div>
+            <div class="stat-row">
+              <div class="stat"><strong>295</strong><span>内置词条</span></div>
+              <div class="stat"><strong>7</strong><span>复习盒子</span></div>
+              <div class="stat"><strong>1</strong><span>次右键收录</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="config">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <h2>配置清单</h2>
+        </div>
+        <p class="section-lead">我用 DSH 处理具体任务，而不是让它「替我学习」。下面是我实际用到的主要组件和选择理由。</p>
+        <div class="config-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>组件</th>
+                <th>用它做什么</th>
+                <th>为什么选它</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DSH 桌面版</td>
+                <td>对话、读写文件、运行终端、加载插件</td>
+                <td>一个窗口就能完成查资料、修改和验证</td>
+              </tr>
+              <tr>
+                <td>词卡 WordCards</td>
+                <td>复习、词库、待加入、导入</td>
+                <td>把生词收录和复习放到我已经打开的地方</td>
+              </tr>
+              <tr>
+                <td>上下文洞察</td>
+                <td>查看上下文占用与注入</td>
+                <td>长对话里能知道还剩多少空间，方便继续工作</td>
+              </tr>
+              <tr>
+                <td>Agent 浏览器</td>
+                <td>打开网页、核对公开页面</td>
+                <td>需要查证时可以在 DSH 里直接看</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-strip">
+          <strong>我的常用指令</strong>
+          <span>先读文件再改；改完跑一遍检查；不确定的地方直接说明，不猜。</span>
+          <span>这个作业主要使用上述插件，没有接额外的 MCP 服务。</span>
+        </div>
+      </section>
+
+      <section class="section" id="plugin">
+        <div class="plugin-panel">
+          <div class="section-head">
+            <span class="section-num">03</span>
+            <h2>自制插件</h2>
+          </div>
+          <p class="section-lead">这是为「我的 DeepSeek Harness」做的插件，不是外部单词 App。它作为 DSH 的客户端插件运行，左侧栏入口叫「背单词」。</p>
+          <div class="feature-grid">
+            <div class="feature">
+              <h3>翻卡复习</h3>
+              <p>先看单词，回忆不起来再显示释义；按「认识 / 不认识」记录，也能回到上一个词重新选。</p>
+            </div>
+            <div class="feature">
+              <h3>间隔安排</h3>
+              <p>认识后进入 1 / 2 / 4 / 7 / 15 / 30 / 60 天的盒子；标为不认识时会在几分钟后再出现。</p>
+            </div>
+            <div class="feature">
+              <h3>右键收录</h3>
+              <p>在 DSH 里选中英文，右键「加入背诵列表」。内置词表优先，没收录的词会联网补充音标、词性、释义和例句。</p>
+            </div>
+            <div class="feature">
+              <h3>待加入确认</h3>
+              <p>自动识别结果先放进「待加入」页，单词、音标、释义、例句都能改，确认后才进入词库。</p>
+            </div>
+            <div class="feature">
+              <h3>词库管理</h3>
+              <p>支持搜索、添加、粘贴导入；删除前会确认，也可以撤销删除，避免误操作。</p>
+            </div>
+            <div class="feature">
+              <h3>本地存储</h3>
+              <p>词库、复习进度和待加入列表保存在本机浏览器存储里，刷新或重开 DSH 后还在。</p>
+            </div>
+          </div>
+          <div class="panel-grid">
+            <figure class="shot">
+              <img src="assets/menu.png" alt="在词卡页面选中单词后，右键菜单中出现加入背诵列表和复制所选文字">
+              <figcaption>在 DSH 里选中单词后右键：加入背诵列表，或者复制所选文字。</figcaption>
+            </figure>
+            <div class="install">
+              <h3>怎么安装</h3>
+              <ol>
+                <li>打开 <a href="https://github.com/boinexdoor/dsh-wordcards" target="_blank" rel="noreferrer">GitHub 仓库</a>，获取插件源码。</li>
+                <li>在 DSH 里打开 <strong>插件 → 添加插件</strong>，选择本仓库目录，启用 <code>@local/dsh-wordcards</code>。</li>
+                <li>刷新页面，左侧栏出现「背单词」。在 DSH 桌面版 0.2.2-rc.5 上测试通过。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="use">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <h2>一次实际使用</h2>
+        </div>
+        <p class="section-lead">用测试词 <code>screenshot</code> 走了一遍完整流程：选中、右键、识别、核对、加入。</p>
+        <div class="use-grid">
+          <div class="use-card">
+            <div class="step">1</div>
+            <h3>选中并右键</h3>
+            <p>在 DSH 的英文文本里选中 <code>screenshot</code>。右键菜单里除了复制，还多出「加入背诵列表」。</p>
+          </div>
+          <div class="use-card">
+            <div class="step">2</div>
+            <h3>核对自动识别</h3>
+            <p>插件把选中内容识别成 <strong>n. 截图</strong>，并补充音标和例句，放进「待加入」。可以修改任何字段，再点确认。</p>
+          </div>
+          <div class="use-card">
+            <div class="step">3</div>
+            <h3>进入词库</h3>
+            <p>确认后，词库从 259 变成 260，顶部提示「已加入词库: screenshot」。接下来按间隔安排出现在复习里。</p>
+          </div>
+        </div>
+        <div class="use-gallery">
+          <figure class="shot">
+            <img src="assets/pending.png" alt="待加入页面：screenshot 的音标、释义和例句已填好，等待确认">
+            <figcaption>待加入页：识别结果先展示，确认后才进入词库。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/confirmed.png" alt="确认加入 screenshot 后，词库数量从 259 变成 260">
+            <figcaption>确认之后：词库变为 260，提示已加入 screenshot。</figcaption>
+          </figure>
+        </div>
+        <p class="evidence-caption">演示中的测试词在验证后已清理；截图保留的是当时操作的结果。</p>
+      </section>
+
+      <section class="section" id="reflection">
+        <div class="section-head">
+          <span class="section-num">05</span>
+          <h2>使用体会</h2>
+        </div>
+        <div class="compare">
+          <div class="compare-card">
+            <h3>以前</h3>
+            <p>看到生词：复制，切到词典，记到笔记本，想起来才复习。工具多一步，常常就懒得记了；记下来也没有稳定的复习节奏。</p>
+          </div>
+          <div class="compare-card now">
+            <h3>现在</h3>
+            <p>在 DSH 里选中，右键，确认。<strong>收录只需要一次右键</strong>；复习时间交给插件安排，不用自己记「今天该复习什么」。</p>
+          </div>
+        </div>
+        <ul class="limits">
+          <li>目前数据只存在当前浏览器 / DSH profile 的本地存储里，换设备不会同步。</li>
+          <li>右键收录依赖 DSH 页面里的文本；输入框和 Agent 浏览器的画面仍使用原生菜单。</li>
+          <li>内置词表之外的词需要联网查词典或翻译；接口不可用时，音标和释义可以手动填写。</li>
+          <li>它是单词卡，不是完整词典：还没有词族、词根、发音播放这些内容。</li>
+        </ul>
+        <div class="end-quote">「它不替我学习，只把『记单词』这件事变得足够顺手。」</div>
+      </section>
+    </main>
+
+    <footer>
+      <span>邱俊树 · 我的 DeepSeek Harness 个人作业 · 2026-12-10</span>
+      <span><a href="https://github.com/boinexdoor/dsh-wordcards" target="_blank" rel="noreferrer">插件源码</a> · <a href="https://github.com/boinexdoor/dsh-wordcards#readme" target="_blank" rel="noreferrer">使用说明</a></span>
+    </footer>
+  </div>
+</body>
+</html>
