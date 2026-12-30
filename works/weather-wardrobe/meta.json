@@ -1,0 +1,11 @@
+{
+  "assignment": "dsh",
+  "level": "grad",
+  "type": "html",
+  "title": "会看天气的穿搭顾问",
+  "authors": ["庄妍"],
+  "repo": "",
+  "date": "2026-12-30",
+  "summary": "把实时天气与体感温度翻译成三套可照穿搭配，并用云衣橱管理33件衣物。",
+  "consent": false
+}
