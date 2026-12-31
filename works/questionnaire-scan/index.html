@@ -1,0 +1,2185 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>从纸面到表格 · 我的 DeepSeek Harness</title>
+  <style>
+    :root {
+      --paper: #f3eee3;
+      --paper-2: #fbf8f1;
+      --paper-3: #eee7d9;
+      --ink: #182522;
+      --muted: #68706a;
+      --line: #d3c8b5;
+      --line-soft: #e4dbcb;
+      --teal: #0d6b61;
+      --teal-soft: #dfece8;
+      --amber: #a9661c;
+      --amber-soft: #f3e5ce;
+      --red: #9c3f2f;
+      --shadow: 6px 6px 0 rgba(24, 37, 34, .055);
+      --serif: Georgia, "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 20px;
+      line-height: 1.8;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 255, 255, .78), transparent 34%),
+        radial-gradient(circle at 92% 0%, rgba(13, 107, 97, .055), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(169, 102, 28, .05), transparent 42%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .42;
+      background-image:
+        linear-gradient(rgba(24, 37, 34, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 37, 34, .045) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .85), transparent 78%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .85), transparent 78%);
+    }
+
+    ::selection {
+      background: var(--teal-soft);
+      color: var(--ink)
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px
+    }
+
+    a:hover {
+      color: var(--ink)
+    }
+
+    img {
+      max-width: 100%
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto
+    }
+
+    .mono {
+      font-family: var(--mono)
+    }
+
+    .small {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted)
+    }
+
+    /* ---------- masthead ---------- */
+    .masthead {
+      position: relative;
+      padding: 58px 0 46px;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .masthead::before {
+      content: "";
+      position: absolute;
+      right: -8%;
+      top: -30%;
+      width: 560px;
+      height: 560px;
+      border: 1px solid rgba(13, 107, 97, .14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(13, 107, 97, .025), 0 0 0 76px rgba(13, 107, 97, .018);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, .72fr);
+      gap: 56px;
+      align-items: end;
+      position: relative;
+      z-index: 1
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    h1 {
+      margin: 16px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(62px, 9vw, 112px);
+      line-height: .93;
+      letter-spacing: -.075em;
+      font-weight: 700;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--teal)
+    }
+
+    .subtitle {
+      max-width: 600px;
+      margin: 24px 0 0;
+      font-size: clamp(15px, 1.7vw, 19px);
+      line-height: 1.85;
+      color: #46524d;
+    }
+
+    .byline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .byline strong {
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .hero-spec {
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      box-shadow: var(--shadow);
+      padding: 16px 16px 12px;
+      transform: rotate(1.1deg);
+    }
+
+    .spec-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .09em;
+      color: var(--muted);
+    }
+
+    .live {
+      color: var(--teal)
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line-soft);
+      font-size: 15px
+    }
+
+    .spec-row span {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .05em
+    }
+
+    .spec-row strong {
+      text-align: right;
+      font-weight: 500
+    }
+
+    .scanline {
+      height: 2px;
+      margin: 12px 0 4px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      animation: scan 4.3s ease-in-out infinite;
+      opacity: .65;
+    }
+
+    @keyframes scan {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: .2
+      }
+
+      50% {
+        transform: translateY(116px);
+        opacity: .85
+      }
+    }
+
+    .spec-foot {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stamp {
+      display: none
+    }
+
+    /* ---------- nav ---------- */
+    .toc {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(243, 238, 227, .92);
+      backdrop-filter: blur(12px);
+    }
+
+    .progress {
+      height: 2px;
+      background: var(--line-soft)
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--teal);
+      transition: width .15s linear
+    }
+
+    .toc .wrap {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none
+    }
+
+    .toc .wrap::-webkit-scrollbar {
+      display: none
+    }
+
+    .toc a {
+      flex: none;
+      padding: 14px 11px 12px;
+      border-bottom: 2px solid transparent;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .toc a:hover {
+      color: var(--ink)
+    }
+
+    .toc a.active {
+      color: var(--ink);
+      border-bottom-color: var(--teal)
+    }
+
+    .toc a .n {
+      color: var(--teal);
+      margin-right: 5px
+    }
+
+    /* ---------- sections ---------- */
+    .part {
+      padding: 72px 0 52px;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 62px
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 66px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 34px
+    }
+
+    .num {
+      display: block;
+      padding-top: 8px;
+      border-top: 2px solid var(--teal);
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .12em;
+      color: var(--teal);
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(30px, 4.2vw, 46px);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+      font-weight: 700;
+    }
+
+    .lede {
+      max-width: 760px;
+      margin: 12px 0 0;
+      color: #52605a;
+      font-size: 18px;
+      line-height: 1.9
+    }
+
+    h3 {
+      font-size: 22px;
+      line-height: 1.4;
+      margin: 0 0 8px;
+      letter-spacing: -.01em
+    }
+
+    h4 {
+      font-size: 15px;
+      line-height: 1.4;
+      margin: 0 0 5px;
+      font-family: var(--mono);
+      letter-spacing: .04em;
+      color: var(--teal)
+    }
+
+    p {
+      margin: 0 0 14px
+    }
+
+    .prose {
+      max-width: 760px
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, .72fr);
+      gap: 38px;
+      align-items: start
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-kicker {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card-kicker b {
+      color: var(--teal);
+      font-weight: 500
+    }
+
+    .card p:last-child {
+      margin-bottom: 0
+    }
+
+    .side-card {
+      background: linear-gradient(180deg, var(--paper-2), #f5f0e5)
+    }
+
+    .side-list {
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    .side-list li {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--line-soft);
+      font-size: 15px;
+      line-height: 1.7
+    }
+
+    .side-list li:last-child {
+      border-bottom: 0
+    }
+
+    .side-list span {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      color: var(--teal);
+      padding-top: 4px
+    }
+
+    .callout {
+      margin: 26px 0;
+      padding: 16px 18px;
+      border-left: 4px solid var(--teal);
+      background: var(--teal-soft);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .callout strong {
+      font-weight: 600
+    }
+
+    .callout.amber {
+      border-left-color: var(--amber);
+      background: var(--amber-soft)
+    }
+
+    .callout.red {
+      border-left-color: var(--red);
+      background: #f3dfda
+    }
+
+    .mini-label {
+      font-family: var(--mono);
+      font-size: 15px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .05em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill.ok {
+      color: var(--teal);
+      border-color: rgba(13, 107, 97, .4);
+      background: rgba(13, 107, 97, .06)
+    }
+
+    .pill.warn {
+      color: var(--amber);
+      border-color: rgba(169, 102, 28, .4);
+      background: rgba(169, 102, 28, .07)
+    }
+
+    .pill.off {
+      color: var(--red);
+      border-color: rgba(156, 63, 47, .35);
+      background: rgba(156, 63, 47, .06)
+    }
+
+    /* ---------- flow ---------- */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 30px 0 8px
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 104px;
+      padding: 13px 12px;
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      box-shadow: 3px 3px 0 rgba(24, 37, 34, .04);
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -13px;
+      top: 42%;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 16px;
+      z-index: 1;
+    }
+
+    .flow-step b {
+      display: block;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .05em;
+      color: var(--teal);
+      margin-bottom: 6px
+    }
+
+    .flow-step span {
+      display: block;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #4f5a55
+    }
+
+    .flow-step.hot {
+      background: var(--teal-soft);
+      border-color: rgba(13, 107, 97, .35)
+    }
+
+    /* ---------- configuration ---------- */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px
+    }
+
+    .config-card {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 18px
+    }
+
+    .config-card h3 {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 20px;
+      border-bottom: 1px solid var(--line-soft);
+      padding-bottom: 9px;
+      margin-bottom: 10px
+    }
+
+    .config-card h3 span {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .1em
+    }
+
+    .config-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    .config-card li {
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line-soft);
+      font-size: 15px;
+      line-height: 1.7
+    }
+
+    .config-card li:last-child {
+      border-bottom: 0
+    }
+
+    .config-card strong {
+      font-weight: 600
+    }
+
+    .config-card .path {
+      display: block;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 2px
+    }
+
+    .matrix-wrap {
+      margin: 24px 0 0;
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      overflow-x: auto;
+      box-shadow: var(--shadow)
+    }
+
+    table.matrix {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.65
+    }
+
+    table.matrix th,
+    table.matrix td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: top
+    }
+
+    table.matrix th {
+      background: var(--paper-3);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    table.matrix tr:last-child td {
+      border-bottom: 0
+    }
+
+    table.matrix td:first-child {
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    table.matrix code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: rgba(24, 37, 34, .05);
+      padding: 1px 4px
+    }
+
+    /* ---------- plugin hero ---------- */
+    .plugin-hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, .6fr);
+      gap: 28px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, var(--paper-2) 0 62%, var(--teal-soft) 62% 100%);
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .plugin-hero::before {
+      content: "SCAN / STRUCTURE / REVIEW / SHEET";
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .14em;
+      color: rgba(13, 107, 97, .5);
+    }
+
+    .plugin-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(30px, 4.2vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -.035em
+    }
+
+    .plugin-sub {
+      margin: 8px 0 0;
+      color: #4d5b55;
+      font-size: 15px
+    }
+
+    .plugin-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px
+    }
+
+    .plugin-side {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: stretch;
+      border-left: 1px solid rgba(13, 107, 97, .18);
+      padding-left: 22px;
+      font-size: 15px
+    }
+
+    .plugin-side dt {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 12px
+    }
+
+    .plugin-side dt:first-child {
+      margin-top: 0
+    }
+
+    .plugin-side dd {
+      margin: 2px 0 0;
+      font-size: 15px;
+      line-height: 1.6
+    }
+
+    .plugin-side code {
+      font-family: var(--mono);
+      font-size: 13px;
+      word-break: break-all
+    }
+
+    /* ---------- requirements ---------- */
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0 4px
+    }
+
+    .req {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.7
+    }
+
+    .req b {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      color: var(--teal);
+      margin-bottom: 5px
+    }
+
+    /* ---------- figures ---------- */
+    figure.shot {
+      margin: 26px 0;
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      box-shadow: var(--shadow)
+    }
+
+    .shot-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--line);
+      background: #f8f4eb
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cfc4b1
+    }
+
+    .dot:nth-child(1) {
+      background: #c77b62
+    }
+
+    .dot:nth-child(2) {
+      background: #c7a25c
+    }
+
+    .dot:nth-child(3) {
+      background: #78a08f
+    }
+
+    .shot-bar span {
+      margin-left: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .06em;
+      color: var(--muted)
+    }
+
+    figure.shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff
+    }
+
+    figure.shot figcaption {
+      padding: 11px 14px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 15px;
+      line-height: 1.7;
+      color: #5b625d
+    }
+
+    figure.shot figcaption strong {
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .shot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start
+    }
+
+    .shot-grid figure.shot {
+      margin: 0
+    }
+
+    .shot-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      margin-bottom: 5px;
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-transform: uppercase
+    }
+
+    .shot.wide {
+      grid-column: 1 / -1
+    }
+
+    /* ---------- design cards / timeline ---------- */
+    .design-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0
+    }
+
+    .design {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      padding: 17px
+    }
+
+    .design .glyph {
+      font-family: var(--mono);
+      font-size: 23px;
+      color: var(--teal);
+      line-height: 1;
+      margin-bottom: 16px
+    }
+
+    .design p {
+      font-size: 15px;
+      line-height: 1.75;
+      color: #56615b;
+      margin: 0
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0 0 0 12px;
+      border-left: 1px solid var(--line)
+    }
+
+    .timeline li {
+      position: relative;
+      padding: 0 0 26px 24px
+    }
+
+    .timeline li:last-child {
+      padding-bottom: 0
+    }
+
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 4px var(--paper)
+    }
+
+    .timeline .step-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      color: var(--teal);
+      text-transform: uppercase
+    }
+
+    .timeline h3 {
+      font-size: 18px;
+      margin: 3px 0 5px
+    }
+
+    .timeline p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #56615b;
+      margin: 0
+    }
+
+    .quote {
+      margin: 30px 0 0;
+      padding: 22px 24px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--teal);
+      background: var(--paper-2);
+      font-family: var(--serif);
+      font-size: clamp(16px, 2.4vw, 25px);
+      line-height: 1.55;
+      letter-spacing: -.015em;
+    }
+
+    .quote span {
+      display: block;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: var(--muted)
+    }
+
+    /* ---------- use case ---------- */
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    .steps li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+
+    .steps li:last-child {
+      border-bottom: 0
+    }
+
+    .steps li::before {
+      content: counter(step, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--teal);
+      border-top: 1px solid var(--teal);
+      padding-top: 5px;
+    }
+
+    .steps h3 {
+      font-size: 18px;
+      margin: 0 0 5px
+    }
+
+    .steps p {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #56615b;
+      margin: 0
+    }
+
+    .step-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px
+    }
+
+    .step-meta span {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      color: var(--muted);
+      border: 1px solid var(--line-soft);
+      padding: 1px 5px
+    }
+
+    /* ---------- spreadsheet ---------- */
+    .sheet-wrap {
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: auto;
+      margin: 20px 0 8px
+    }
+
+    table.sheet {
+      width: 100%;
+      min-width: 900px;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.55;
+      font-family: var(--sans)
+    }
+
+    table.sheet caption {
+      caption-side: top;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper-2);
+      font-size: 14px;
+      color: var(--muted)
+    }
+
+    table.sheet th,
+    table.sheet td {
+      border: 1px solid #ddd5c6;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap
+    }
+
+    table.sheet thead th {
+      background: #edf1ea;
+      color: #34423b;
+      font-weight: 600;
+      font-size: 13px
+    }
+
+    table.sheet .rowno {
+      width: 30px;
+      text-align: center;
+      background: #f2eee4;
+      color: #8b8476;
+      font-family: var(--mono);
+      font-size: 12px
+    }
+
+    table.sheet td.name {
+      color: var(--teal);
+      font-weight: 600
+    }
+
+    table.sheet tr:nth-child(even) td {
+      background: #fcfaf5
+    }
+
+
+    /* ---------- video ---------- */
+    .video-figure {
+      margin: 26px 0 0
+    }
+
+    .video-shell {
+      background: #0d1412;
+      border: 1px solid #25332f;
+      box-shadow: var(--shadow);
+      overflow: hidden
+    }
+
+    .video-shell video {
+      display: block;
+      width: 100%;
+      max-height: 620px;
+      background: #0d1412;
+      object-fit: contain
+    }
+
+    .video-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #f8f4eb;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .05em;
+      color: var(--muted)
+    }
+
+    .video-meta strong {
+      color: var(--ink);
+      font-weight: 500
+    }
+
+    .video-fallback {
+      padding: 10px 12px;
+      background: var(--amber-soft);
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.65;
+      color: #5a4a33
+    }
+
+    .video-fallback a {
+      color: var(--amber)
+    }
+
+    /* ---------- footer ---------- */
+    .notes {
+      padding: 58px 0 42px;
+      background: #eae3d5;
+      border-top: 1px solid var(--line)
+    }
+
+    .notes-head {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 18px
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 36px
+    }
+
+    .notes h2 {
+      font-size: 30px
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0
+    }
+
+    .checklist li {
+      position: relative;
+      padding: 7px 0 7px 22px;
+      border-bottom: 1px dashed var(--line-soft);
+      font-size: 15px;
+      line-height: 1.7
+    }
+
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 14px
+    }
+
+    .notes .card {
+      background: rgba(251, 248, 241, .7);
+      box-shadow: none
+    }
+
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+
+    /* ---------- reveal / motion ---------- */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .6s ease, transform .6s ease
+    }
+
+    .js .reveal.is-visible {
+      opacity: 1;
+      transform: none
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+
+      .scanline {
+        animation: none
+      }
+
+      .js .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none
+      }
+
+      .progress span {
+        transition: none
+      }
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 30px
+      }
+
+      .hero-spec {
+        max-width: 440px;
+        transform: none
+      }
+
+      .two-col,
+      .notes-grid {
+        grid-template-columns: 1fr
+      }
+
+      .config-grid,
+      .design-grid,
+      .req-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .grid-3 {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .plugin-hero {
+        grid-template-columns: 1fr
+      }
+
+      .plugin-side {
+        grid-column: 1;
+        grid-row: auto;
+        border-left: 0;
+        border-top: 1px solid rgba(13, 107, 97, .18);
+        padding-left: 0;
+        padding-top: 14px;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 12px
+      }
+
+      .plugin-side dt {
+        margin-top: 8px
+      }
+
+      .flow {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px
+      }
+
+      .flow-step:not(:last-child)::after {
+        display: none
+      }
+
+      .flow-step:last-child {
+        grid-column: 1 / -1
+      }
+
+      .shot-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (max-width:680px) {
+      .wrap {
+        width: calc(100% - 30px)
+      }
+
+      .masthead {
+        padding: 38px 0 34px
+      }
+
+      h1 {
+        font-size: clamp(48px, 15vw, 74px)
+      }
+
+      .part {
+        padding: 48px 0 34px
+      }
+
+      .section-head {
+        grid-template-columns: 1fr;
+        gap: 8px
+      }
+
+      .num {
+        width: 66px
+      }
+
+      .config-grid,
+      .design-grid,
+      .req-grid,
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr
+      }
+
+      .flow {
+        grid-template-columns: 1fr
+      }
+
+      .flow-step:last-child {
+        grid-column: auto
+      }
+
+      .plugin-hero {
+        padding: 20px
+      }
+
+      .shot-grid {
+        gap: 14px
+      }
+
+      figure.shot figcaption {
+        font-size: 14px
+      }
+
+      .toc a {
+        font-size: 12px;
+        padding-left: 9px;
+        padding-right: 9px
+      }
+
+      .steps li {
+        grid-template-columns: 34px 1fr;
+        gap: 11px
+      }
+
+      .notes {
+        padding: 40px 0 30px
+      }
+
+      .stamp {
+        display: none
+      }
+    }
+
+    @media print {
+
+      .toc,
+      .progress {
+        display: none
+      }
+
+      .part {
+        break-inside: avoid
+      }
+
+      figure.shot {
+        break-inside: avoid
+      }
+
+      body::before,
+      body::after {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="masthead" id="top">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="reveal">
+          <p class="eyebrow">课程作业 · DeepSeek Harness 定制记录</p>
+          <h1>从纸面<br><em>到表格</em></h1>
+          <p class="subtitle">我需要一个问卷信息扫描录入插件，把纸质问卷上的信息进行整理，做成一个能被检查、能被修正、也能被导出工作表的插件。</p>
+
+        </div>
+        <aside class="hero-spec reveal" aria-label="插件摘要卡片">
+          <div class="spec-head"><span>QUESTIONNAIRE / SCAN</span><span class="live">ACTIVE</span></div>
+          <div class="scanline"></div>
+          <div class="spec-row"><span>输入</span><strong>纸质问卷照片</strong></div>
+          <div class="spec-row"><span>约束</span><strong>自定义问卷模板</strong></div>
+          <div class="spec-row"><span>识别</span><strong>OCR + 表格勾选 + 视觉手写</strong></div>
+          <div class="spec-row"><span>出口</span><strong>人工复核 → CSV 追加</strong></div>
+
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="页面目录">
+    <div class="progress" aria-hidden="true"><span></span></div>
+    <div class="wrap">
+      <a href="#part-1"><span class="n">01</span>我的 DSH</a>
+      <a href="#part-2"><span class="n">02</span>配置清单</a>
+      <a href="#part-3"><span class="n">03</span>自制插件</a>
+      <a href="#part-4"><span class="n">04</span>一次实际使用</a>
+      <a href="#part-5"><span class="n">05</span>使用体会</a>
+      <a href="#notes"><span class="n">附</span>制作说明</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ================= 01 ================= -->
+    <section class="part" id="part-1">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="num">01 / CONTEXT</span>
+          <div>
+            <h2>我的 DeepSeek Harness</h2>
+            <p class="lede"></p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="prose reveal">
+            <p>在中小学开展实验研究时，常采用纸质问卷、量表收集学生数据。问卷回收后，需人工逐份读取、转录，录入，整个流程耗时久、人力成本高，
+              还容易出现录入错误、漏填、错码等问题，数据处理效率低。
+              因此我希望开发一款插件：支持直接扫描或上传纸质问卷照片，自动识别问卷内容，并批量导入至工作表，减少人工录入环节，提升问卷数据数字化的效率。
+            </p>
+            <br>
+
+            <p><strong> 现有 OCR 工具通常只给一段文字：它知道纸上写了什么，却不会识别勾选选项；
+                Excel插件则相反，它很会写表，但不理解一张问卷照片。</strong>
+
+              <!-- 我希望我的插件能够实现纸质问卷、量表的图片上传或扫描识别，自动读取学生作答信息，识别结果直接汇总写入工作表，替代传统人工转录录入 Excel
+                的流程。 的流程。 -->
+            </p>
+            <br>
+            <p>
+              我想要的插件有以下特征：
+            </p>
+          </div>
+          <aside class="card side-card reveal">
+            <div class="card-kicker"><span>MY RESEARCH LOOP</span><b>01—05</b></div>
+            <ul class="side-list">
+              <li><span>Read</span>
+                <div>实验收回纸质问卷。</div>
+              </li>
+              <li><span>Load</span>
+                <div>上传问卷、量表图片。</div>
+              </li>
+              <li><span>Recognize</span>
+                <div>识别勾选与手写答案。</div>
+              </li>
+              <li><span>Review</span>
+                <div>人工复核。</div>
+              </li>
+              <li><span>Write</span>
+                <div>写入表格。</div>
+              </li>
+            </ul>
+            <!-- <p class="small" style="margin-top:14px;margin-bottom:0">本次重点：COLLECT → ENTER。也就是“收数据时帮我搬”。</p> -->
+          </aside>
+        </div>
+
+        <div class="flow reveal" aria-label="研究流程">
+          <div class="flow-step"><b>01 / 可约束</b><span>按定义模板识别</span></div>
+          <div class="flow-step"><b>02 / 可复用</b><span>换问卷，只需要换模板</span></div>
+          <div class="flow-step"><b>03 / 低门槛易用</b><span>支持拍照、上传图片识别</span></div>
+          <div class="flow-step"><b>04 / 可控可靠</b><span>结果支持人工修正识别错误</span></div>
+          <div class="flow-step"><b>05 / 结构化输出</b><span>确认无误的信息自动整理汇总，导出到工作表</span></div>
+        </div>
+
+        <div class="callout reveal">
+          <strong>我的判断标准：</strong>问卷识别插件是否可靠，不在于识别速度有多快，而在于它能精准区分确定信息与不确定信息。遇到模糊、遮挡、填涂不清的区域时主动标记，把存疑的内容交由人工复核
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 ================= -->
+    <section class="part" id="part-2">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="num">02 / SETUP</span>
+          <div>
+            <h2>我的配置清单</h2>
+            <!-- <p class="lede">把“有什么、没有什么”写清楚</p> -->
+          </div>
+        </div>
+
+        <div class="config-grid">
+          <article class="config-card reveal">
+            <h3>插件 <span>PLUGINS</span></h3>
+            <ul>
+              <!-- <li><strong>问卷扫描录入</strong>（自制，创造模式）<span class="path">@local/questionnaire-scan · v1.0.0 ·
+                  active</span>功能：模板定义、上传识别、预览修正、导出工作表。</li> -->
+              <li><strong>Office 转换</strong>（DSH 自带）<span class="path">@deepseek-ai/dsh-office-to-pdf ·
+                  v0.2.1-rc.2</span>将文档转为PDF，不负责 xlsx 的读写。</li>
+              <li><strong>OCR / 视觉插件：安装受限</strong><span class="path">dsh-vision-toolkit / dsh-ocr-local / imgpost
+                  均不存在</span>使用系统的 OCR 。</li>
+              <li><strong>Office 读写插件：安装受限</strong><span class="path">dsh-office-toolkit / dsh-wen 均不存在</span>通过导出CSV
+              </li>
+            </ul>
+          </article>
+
+          <article class="config-card reveal">
+            <h3>技能 <span>SKILLS</span></h3>
+            <ul>
+              <li><strong>cordis-plugin-development</strong><span class="path">DSH 内置 · 本次使用</span>阅读 Host / Client
+                插件结构、注册槽位与安装流程。</li>
+              <li><strong>diagnose-windows-sandbox-acl</strong><span class="path">DSH 内置 · 本次使用</span>排查工作区 Windows
+                权限导致的沙箱写入失败。</li>
+              <li><strong>office 系列</strong><span class="path">office / office-xlsx / office-docx / office-pptx /
+                  office-render / office-recalculate / office-export-pdf</span>可用，但本次没有把 xlsx 写入交给它们；插件当前导出 CSV。</li>
+              <!-- <li><strong>自定义技能：暂未配置</strong><span class="path">没有额外安装第三方技能</span>本次只使用 DSH 自带技能。</li> -->
+            </ul>
+          </article>
+
+          <article class="config-card reveal">
+            <h3>MCP <span>SERVERS</span></h3>
+            <ul>
+              <li><strong>暂未配置 MCP Server</strong><span class="path">0 个外部 MCP 服务</span>当前 profile 没有挂任何 MCP 服务器。</li>
+              <li><strong>MCP 资源通道</strong><span class="path">mcp-resources · active</span>DSH 的 MCP
+                资源支持在运行，但没有可连接的外部服务。</li>
+              <!-- <li><strong>结论</strong><span class="path"></span>本次作业不依赖 MCP；所有能力来自本地插件、系统 OCR 与当前 profile 模型。
+              </li> -->
+            </ul>
+          </article>
+        </div>
+
+        <div class="matrix-wrap reveal">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>环节</th>
+                <th>实际使用</th>
+                <th>来源 / 性质</th>
+                <th>在这次任务里的作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>印刷体 OCR</td>
+                <td><code>Windows.Media.Ocr</code>（zh-Hans-CN）</td>
+                <td>Windows 系统能力，不是插件</td>
+                <td>读出题干与印刷文字；返回逐字坐标，供表格勾选定位。</td>
+              </tr>
+              <tr>
+                <td>表格勾选</td>
+                <td><code>checkbox-detect.ps1</code> + <code>System.Drawing</code></td>
+                <td>自制本地脚本</td>
+                <td>按表头列与题行定位方框，统计墨迹，判断哪一列被勾选。</td>
+              </tr>
+              <tr>
+                <td>手写识别</td>
+                <td><code>deepseek-account / deepseek-flash</code> 的图片输入</td>
+                <td>当前 profile 视觉模型 </td>
+                <td>读取手写填空题；开启开关后图片会发给模型，但结果仍需核对。</td>
+              </tr>
+              <tr>
+                <td>结构化抽取</td>
+                <td>模型按模板输出 JSON；失败时本地规则回退</td>
+                <td>自制编排 + 当前 profile 模型</td>
+                <td>把文字/勾选映射到题号，输出可编辑的答案对象。</td>
+              </tr>
+              <tr>
+                <td>Office 写入</td>
+                <td><strong></strong>导出 CSV（UTF-8 BOM）</td>
+                <td>自制 Host 逻辑</td>
+                <td>一行一份问卷、一列一道题；Excel / WPS 可直接打开。</td>
+              </tr>
+              <tr>
+                <td>文档转换</td>
+                <td><code>office-to-pdf</code></td>
+                <td>DSH 自带插件</td>
+                <td>只做 PDF 转换，不参与问卷识别与表格写入。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout amber reveal"><strong>结论：</strong>没有可复用的 OCR 插件，也没有可复用的 Office 读写插件。前者用 Windows OCR +
+          自制表格检测 + 当前模型视觉补位；后者按约束降级为 CSV，并明确提示“Office 插件缺失 → CSV”。</div>
+      </div>
+    </section>
+
+    <!-- ================= 03 ================= -->
+    <section class="part" id="part-3">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="num">03 / BUILD</span>
+          <div>
+            <h2>我的插件</h2>
+            <p class="lede">我的“问卷扫描录入”插件不是另一个 OCR 按钮，而是一个编排层：把模板、识别、人工复核、重复检查和追加写入串成一条可以被验证的流水线。</p>
+          </div>
+        </div>
+
+        <div class="plugin-hero reveal">
+          <div>
+            <p class="mini-label">SELF-MADE PLUGIN </p>
+            <h3 class="plugin-title">问卷扫描录入</h3>
+            <p class="plugin-sub">把纸质问卷照片识别为结构化数据，经人工修正后追加写入工作区表格。</p>
+            <div class="plugin-meta">
+              <span class="pill ok">active</span>
+              <span class="pill">侧边栏面板</span>
+              <span class="pill">模板上限 20</span>
+              <span class="pill">本地优先</span>
+              <span class="pill warn">Office 缺失 → CSV</span>
+            </div>
+          </div>
+          <dl class="plugin-side">
+            <!-- <dt>NAME</dt> -->
+            <!-- <dd>Questionnaire Scan</dd> -->
+            <dt>PACKAGE</dt>
+            <dd><code>@local/questionnaire-scan</code></dd>
+            <dt>INPUT</dt>
+            <dd>PNG / JPEG / WebP，多图上传</dd>
+            <dt>OUTPUT</dt>
+            <dd>JSON → 人工复核 → CSV 追加</dd>
+            <dt>STORAGE</dt>
+            <dd>core/storage：模板与导出审计</dd>
+          </dl>
+        </div>
+
+        <!-- <div class="grid-2">
+          <div class="prose reveal">
+            <h3>为什么做它</h3>
+            <p>纸质问卷的录入很耗时，也很容易错。
+              现有 OCR 工具通常只给一段文字：它知道纸上写了什么，却不知道“第 2 题勾了同意”；
+              Excel插件则相反，它很会写表，但不理解一张问卷照片。
+              中间缺的是一层<strong>编排</strong>：把模板、识别结果、人工修正、重复检查和写入串起来。</p>
+            <p>所以我没有从“做一个更强的 OCR”开始，而是从“让识别结果有固定字段、让不确定的地方被看见”开始。</p>
+          </div>
+          <aside class="card reveal">
+            <div class="card-kicker"><span>ONE SENTENCE</span><b>WHAT IT IS</b></div>
+            <p style="font-family:var(--serif);font-size:22px;line-height:1.55;letter-spacing:-.02em;margin:0">
+              它把“纸面”翻译成“表格”，但把“不确定”留在人能看见的地方。</p>
+            <p class="small" style="margin-top:14px;margin-bottom:0">识别不是终点；确认才是。</p>
+          </aside>
+        </div> -->
+
+        <h3 style="margin-top:38px">我向 AI 提出的需求要点</h3>
+        <div class="req-grid">
+          <div class="req reveal"><b>01 / REGIONS</b>四个区域：模板定义、上传与识别、预览修正、导出到工作表。</div>
+          <div class="req reveal"><b>02 / PROBE FIRST</b>先探测当前 profile 的 OCR 与 Office 插件；能复用就复用，缺环就明说并降级。</div>
+          <div class="req reveal"><b>03 / MANUAL TRIGGER</b>识别只在我点击时发生，不做后台自动识别。</div>
+          <div class="req reveal"><b>04 / LOW CONFIDENCE</b>看不清的题目要标黄，并写明不确定原因。</div>
+          <div class="req reveal"><b>05 / DUPLICATE CHECK</b>同一批图片 + 同一模板再次导出时，必须提示“可能重复”。</div>
+          <div class="req reveal"><b>06 / NO HARDCODE</b>不硬编码任何具体问卷题目；模板由我录入。</div>
+        </div>
+
+        <h3 style="margin-top:38px">五个界面，五个关卡</h3>
+
+
+
+        <figure class="shot reveal" id="shot-shell">
+          <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>01 / 四个区域与运行状态</span>
+          </div>
+          <img
+            src="assets/panel.jpg"
+            alt="问卷扫描录入面板：四个区域导航与运行状态">
+          <figcaption><span class="shot-tag">Figure 3-1 ·
+              SHELL</span><br><strong>四个区域：</strong>模板定义、上传与识别、预览修正、导出到工作表。顶部状态条直接显示 Windows OCR、当前模型，以及“Office 插件缺失 →
+            CSV”。</figcaption>
+        </figure>
+
+
+        <figure class="shot reveal" id="shot-definition">
+          <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>02 / 模板定义</span></div>
+          <img
+            src="assets/template.jpg"
+            alt="模板定义界面：6 题问卷、题型与选项编辑、单选快捷生成">
+          <figcaption><span class="shot-tag">Figure 3-2 ·
+              TEMPLATE</span><br><strong>模板定义：</strong>先写问卷名称，再逐题定义题号、题型、题干和选项。单选题目可以一键生成“三选项 / 五级满意度 / 是 /
+            否”，生成后每个选项仍然可以逐项修改。</figcaption>
+        </figure>
+
+        <figure class="shot reveal" id="shot-recognize">
+          <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>03 / 上传与识别</span></div>
+          <img
+            src="assets/recognize.jpg"
+            alt="上传与识别界面：模板选择、表格勾选检测、视觉手写开关、多图上传">
+          <figcaption><span class="shot-tag">Figure 3-3 ·
+              RECOGNIZE</span><br><strong>上传与识别：</strong>先选模板，再上传照片。表格勾选检测负责印刷体表头 +
+            方框勾选；视觉手写开关负责姓名与手写填空。识别是手动触发的；视觉开关开启时，上方会用黄色警告明确提示“图片会发给当前 profile 模型”。</figcaption>
+        </figure>
+
+        <figure class="shot reveal" id="shot-three">
+          <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>RUN / 3 张问卷一起上传</span>
+          </div>
+          <img
+            src="assets/batch.jpg"
+            alt="三张问卷一起上传的界面，缩略图已脱敏">
+          <figcaption><span class="shot-tag">Figure 4-1 · BATCH</span><br><strong>多张上传：</strong>可以一次识别多张，但每张都有
+            OCR、表格检测和视觉调用，耗时明显高于单张。缩略图已做脱敏处理。</figcaption>
+        </figure>
+
+
+        <figure class="shot reveal" id="shot-review">
+          <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>04 / 预览修正</span></div>
+          <img
+            src="assets/review.jpg"
+            alt="预览修正界面：低置信度题目标黄，姓名与开放题答案已脱敏">
+          <figcaption><span class="shot-tag">Figure 3-4 ·
+              REVIEW</span><br><strong>预览修正：</strong>每份问卷一张卡片，按模板顺序逐题展示。低置信度题目黄底并写明原因；姓名、单选、量表、填空都可以直接改；可以跳过整份问卷；所有非跳过问卷确认后才允许进入导出。<em></em>
+          </figcaption>
+        </figure>
+
+        <figure class="shot reveal" id="shot-export">
+          <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>05 / 导出到工作表</span></div>
+          <img
+            src="assets/export.jpg"
+            alt="导出到工作表界面：Office 插件缺失提示、CSV 追加 3 行成功">
+          <figcaption><span class="shot-tag">Figure 3-5 ·
+              EXPORT</span><br><strong>导出到工作表：</strong>一行一份问卷、一列一道题，写入前检查“同一批图片 + 同一模板”是否已经导出。当前 profile 没有 Office
+            读写插件，所以按约束降级为 CSV；Excel / WPS 可以直接打开。</figcaption>
+        </figure>
+
+
+
+        <h3 style="margin-top:34px">打开后看到的表</h3>
+        <p class="small" style="max-width:760px">列结构展示示例化后的结果：一行一份问卷，一列一道题。</p>
+
+
+
+
+        <div class="sheet-wrap reveal">
+          <table class="sheet">
+            <caption>反馈汇总.csv · 脱敏示意 · 可用 Excel / WPS 打开</caption>
+            <thead>
+              <tr>
+                <th class="rowno"></th>
+                <th>序号</th>
+                <th>图片文件</th>
+                <th>1 姓名</th>
+                <th>2 课程任务清晰易懂</th>
+                <th>3 遇到难题时我敢主动求助</th>
+                <th>4 课程提升了我的学习信心</th>
+                <th>5 我喜欢本次课程的学习方式</th>
+                <th>6 本次课程最需要改进的一点是什么？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="rowno"></th>
+                <td>1</td>
+                <td>img-01-示例.jpg</td>
+                <td class="name">样本 01</td>
+                <td>同意</td>
+                <td>同意</td>
+                <td>非常同意</td>
+                <td>非常同意</td>
+                <td>希望增加课堂练习</td>
+              </tr>
+              <tr>
+                <th class="rowno"></th>
+                <td>2</td>
+                <td>img-02-示例.jpg</td>
+                <td class="name">样本 02</td>
+                <td>非常同意</td>
+                <td>同意</td>
+                <td>不同意</td>
+                <td>同意</td>
+                <td>暂无</td>
+              </tr>
+              <tr>
+                <th class="rowno"></th>
+                <td>3</td>
+                <td>img-03-示例.jpg</td>
+                <td class="name">样本 03</td>
+                <td>一般</td>
+                <td>不同意</td>
+                <td>同意</td>
+                <td>非常同意</td>
+                <td>增加案例</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+
+
+
+        <h3 style="margin-top:38px">它怎样把纸面变成表</h3>
+        <div class="flow reveal" aria-label="插件处理流水线">
+          <div class="flow-step"><b>01 / SCHEMA</b><span>模板定义：题号、题型、选项、量表范围。</span></div>
+          <div class="flow-step"><b>02 / READ</b><span>OCR 取印刷文字与坐标；表格检测找勾选；视觉模型读手写。</span></div>
+          <div class="flow-step"><b>03 / STRUCTURE</b><span>按模板映射为 JSON；不确定的题标 low，并写明原因。</span></div>
+          <div class="flow-step hot"><b>04 / REVIEW</b><span>人逐题核对、修改、确认或跳过。</span></div>
+          <div class="flow-step"><b>05 / APPEND</b><span>重复检查后追加 CSV；一行一份问卷。</span></div>
+        </div>
+
+        <div class="design-grid">
+          <article class="design reveal">
+            <div class="glyph">{ }</div>
+            <h3>模板约束识别</h3>
+            <p>模型不是在“自由总结一张问卷”，而是在填一张有字段、有题型、有选项的 schema。单选必须是选项原文，量表必须是范围内的数字，填空题才允许自由文本。</p>
+          </article>
+          <article class="design reveal">
+            <div class="glyph">[ ! ]</div>
+            <h3>人工检查</h3>
+            <p>识别结果不直接进表。低置信度标黄、整份问卷可跳过、全部确认后才开放导出。</p>
+          </article>
+          <article class="design reveal">
+            <div class="glyph">↘</div>
+            <h3>可降级</h3>
+            <p>没有 OCR 插件就用 Windows OCR；没有 Office 写入插件就导出 CSV；模型失败就回退本地规则；表格勾选用本地像素检测。</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top:38px">测试中发现的问题与调整</h3>
+        <ol class="timeline">
+          <li class="reveal">
+            <span class="step-label">ADJUST 01 · TEMPLATE</span>
+            <h3>每个选项都要手动填写</h3>
+            <p>第一版新增单选题时，A/B/C 每个选项都要手动输入。
+
+              </br>后来在单选题目下加了“快速生成”：三选项、五级满意度、是 / 否；新建单选题默认生成“满意 / 一般 /
+              不满意”，生成后仍然可以逐项改。</p>
+          </li>
+          <li class="reveal">
+            <span class="step-label">ADJUST 02 · CHECKBOX</span>
+            <h3>无法识别勾选</h3>
+            <p>第一次上传勾选问卷时，所有题都显示“未识别到作答”。
+              原因是 Windows OCR 只返回文字，勾选符号不在文字层里。</br>后来加了本地“表格勾选检测”：OCR
+              返回逐字坐标，按表头列和题干行定位每个方框，统计窗口里的深色像素，选出墨迹最多的一列。</p>
+          </li>
+          <li class="reveal">
+            <span class="step-label">ADJUST 03 · HANDWRITING</span>
+            <h3>勾选能认了，手写还是空白</h3>
+            <p>表格勾选通过后，姓名和 Q6 仍然是空的。
+              </br>我先尝试本地 Ollama + Qwen2.5-VL，但这台机器的网络拦截了 GitHub / PyPI，装不上；Microsoft Store
+              只有第三方重打包版本，我没有安装。
+              </br><strong>最后改成当前 profile 的 DeepSeek
+                视觉模型：上传页新增“视觉识别手写（会上传图片）”开关，默认开启并显示外发警告；视觉负责姓名/手写填空，本地表格检测负责勾选，两者冲突时提示核对。关闭开关后，图片不发给模型。</strong>
+              </br>
+              </br>
+              </br>
+              </br>
+
+            </p>
+          </li>
+        </ol>
+
+        <div class="shot-grid">
+          <figure class="shot reveal">
+            <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>BEFORE / 勾选未识别</span>
+            </div>
+            <img
+              src="assets/error-before.jpg"
+              alt="第一版预览：所有题目显示未识别到作答">
+            <figcaption><span class="shot-tag">ERROR 01</span><br>第一版：OCR 只看到题干，所有勾选题都是“未识别到作答”。
+            </figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <div class="shot-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>AFTER / 勾选可识别</span>
+            </div>
+            <img
+              src="assets/error-after.jpg"
+              alt="加入表格勾选检测后：Q2 到 Q5 已填，姓名与开放题仍空白">
+            <figcaption><span class="shot-tag">ERROR 02</span><br>加入表格勾选检测后，勾选能识别，但填空题仍然空白 识别不出。下一步才引入视觉模型补手写识别。
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="quote reveal">“我不希望它猜。看不清就标明，把判断交还给我。”<span>THIS PLUGIN'S DESIGN PRINCIPLE</span></div>
+      </div>
+    </section>
+
+    <!-- ================= 04 ================= -->
+    <section class="part" id="part-4">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="num">04 / RUN</span>
+          <div>
+            <h2>一次实际使用</h2>
+            <p class="lede">下面按一次真实的录入流程走一遍：定义量表模板 → 上传问卷照片 → 识别 → 预览修正 → 导出 → 重复导出提示。参与者姓名与原始答案已脱敏或示例化。</p>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li class="reveal">
+            <div>
+              <h3>定义一份 6 题量表问卷模板</h3>
+              <p>模板包含：姓名（填空）、4 道五级量表单选（非常不同意 → 非常同意）、1 道开放题。模板存进 core/storage；下一次换问卷，只改模板，不改代码。这一步在“模板定义”完成。</p>
+              <div class="step-meta"><span>区域：模板定义</span><span>6 题</span><span>4 道量表</span><span>本地存储</span></div>
+
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>上传 3 张已填写的问卷照片</h3>
+              <p>在“上传与识别”里选择 6 题模板，拖入 3 张照片。图片先写入当前工作区；识别是手动点击后才开始的，不做后台自动识别。三张一起识别会比单张慢，因为每张都要走 OCR、表格检测和视觉模型。</p>
+              <div class="step-meta"><span>区域：上传与识别</span><span>3 张</span><span>手动触发</span><span>工作区落盘</span></div>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>点击识别，等待结构化结果</h3>
+              <p>每张照片先走 Windows OCR；表格勾选检测在本地找方框；视觉模型读姓名与手写填空。识别完成后自动跳到“预览修正”，不会直接写表。</p>
+              <div class="step-meta"><span>区域：上传与识别</span><span>OCR + 表格检测</span><span>视觉手写</span><span>低置信度</span>
+              </div>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>在预览区逐份核对、修正、确认</h3>
+              <p>3 张问卷各一张卡片。量表题核对勾选列；姓名、开放题核对视觉结果；字迹模糊或量表涂改的题目保持黄底，必须人工改。确认完一份，再确认下一份；全部非跳过问卷确认后才允许导出。</p>
+              <div class="step-meta"><span>区域：预览修正</span><span>逐题可改</span><span>可跳过</span><span>全部确认</span></div>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>导出到工作表</h3>
+              <p>导出区按“一行一份问卷、一列一道题”追加写入。当前 profile 没有 Office 读写插件，所以写的是 <code>反馈汇总.csv</code>（UTF-8 BOM），不是直接写
+                xlsx；Excel / WPS 打开后就是一张表格。写入前会 dry-run 显示“将追加 3 行、8 列”。</p>
+              <div class="step-meta"><span>区域：导出到工作表</span><span>3 行</span><span>8 列</span><span>CSV</span><span>Office
+                  缺失降级</span></div>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>再次导出，看到“可能重复”</h3>
+              <p>同一批图片 + 同一模板再点一次导出，插件会用图片指纹 + 模板 ID 检查，提示“可能重复”，并显示上一次导出的文件和时间。可以选择取消，或仍然追加。</p>
+              <div class="step-meta"><span>区域：导出到工作表</span><span>重复检查</span><span>二次确认</span></div>
+            </div>
+          </li>
+        </ol>
+
+
+
+        <div class="matrix-wrap reveal">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>步骤</th>
+                <th>使用的区域</th>
+                <th>复用的能力</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. 定义模板</td>
+                <td>模板定义</td>
+                <td>core/storage + 模板校验</td>
+                <td>6 题 schema；单选快捷生成，逐项可改。</td>
+              </tr>
+              <tr>
+                <td>2. 上传照片</td>
+                <td>上传与识别</td>
+                <td>工作区文件写入</td>
+                <td>3 张图片落盘；识别前不调用模型。</td>
+              </tr>
+              <tr>
+                <td>3. 识别</td>
+                <td>上传与识别</td>
+                <td>Windows OCR + 表格检测 + 视觉模型</td>
+                <td>逐题 JSON；勾选与手写分别负责。</td>
+              </tr>
+              <tr>
+                <td>4. 修正</td>
+                <td>预览修正</td>
+                <td>人工判断</td>
+                <td>低置信度逐题核对；填空题修正。</td>
+              </tr>
+              <tr>
+                <td>5. 导出</td>
+                <td>导出到工作表</td>
+                <td>CSV 追加 + 重复检查</td>
+                <td>二次导出提示重复。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+
+
+        <div class="grid-2" style="margin-top:20px">
+          <div class="callout amber reveal"><strong>最终结果：</strong>3 份问卷、8 列（序号 + 图片 + 6 题），写入
+            <code>反馈汇总.csv</code>。再次导出触发“可能重复”。没有创建或修改任何 xlsx。
+          </div>
+          <div class="callout reveal">
+            <strong>仍需人工检查：</strong>字迹模糊的姓名、被涂改的量表数字、勾选压线/多选、开放题语义。视觉模型与表格检测都只是把答案送到你面前，最终确认仍然是人。
+          </div>
+        </div>
+        
+
+
+      </div>
+    </section>
+
+
+
+    <!-- ================= 05 ================= -->
+    <section class="part" id="part-5">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="num">05 / REFLECT</span>
+          <div>
+            <h2>使用体会</h2>
+            <p class="lede">它确实帮我省掉了“把勾选敲进表格”的大部分体力，</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="card reveal">
+            <div class="card-kicker"><span>WHAT WORKS</span><b>01</b></div>
+            <h3>最有帮助的三件事</h3>
+            <p><strong>模板约束识别</strong>：模型不是自由发挥，而是按题号、题型、选项填表。识别结果一旦结构固定，后面的校验、导出、重复检查才有可能。</p>
+            <p><strong>预览修正</strong>：它把“识别”从一次性动作变成了可复核的流程。低置信度黄底、整份跳过、确认后才导出</p>
+            <p><strong>表格勾选 + 视觉手写</strong>：两者分开负责很关键。勾选是本地像素问题，填空题是视觉问题。</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-kicker"><span>WHAT DOESN'T</span><b>02</b></div>
+            <h3>目前还不够好的地方</h3>
+            <p><strong>批量速度</strong>：3 张一起识别时，每张都要 OCR、表格检测和视觉调用，等待时间明显变长。下一步应该做并发/队列。</p>
+            <p><strong>CSV 不是原生 xlsx</strong>：当前 profile 没有 Office 写入插件，只能导出 CSV。虽然 Excel/WPS 能打开，但格式、公式和多工作表能力有限。</p>
+            <p><strong>视觉手写不是本地方案</strong>：它依赖当前 profile 的 DeepSeek 视觉模型，开启时图片会外发。纯本地 Ollama + Qwen2.5-VL
+              因网络拦截没有装成。</p>
+            <p><strong>表格检测有前提</strong>：表头文字必须和模板选项一致；换一种版式、倾斜扫描或双栏问卷，可能需要新的版面适配。</p>
+          </article>
+        </div>
+
+        <div class="callout reveal" style="margin-top:24px">
+          <strong>我最想保留的设计：</strong>不是“识别得更准”，而是“识别得不确定时，系统提示”。低置信度、重复提示、缺失插件提示、外发警告，都是同一件事：把判断权留在人手里。
+        </div>
+
+        <div class="grid-3" style="margin-top:24px">
+          <article class="design reveal">
+            <div class="glyph">→</div>
+            <h3>下一步：本地视觉</h3>
+            <p>网络允许时，接 Ollama + Qwen2.5-VL 的本地端点，把“看图”留在本机；当前模型视觉作为可选加速。</p>
+          </article>
+          <article class="design reveal">
+            <div class="glyph">⇉</div>
+            <h3>下一步：批量并发</h3>
+            <p>把逐张串行改成有上限的并发队列，先返回已完成的问卷，让用户先复核，而不是等全部结束。</p>
+          </article>
+          <article class="design reveal">
+            <div class="glyph">▦</div>
+            <h3>下一步：原生 xlsx</h3>
+            <p>如果安装 Office 写入插件，把 CSV 适配器替换成 xlsx 追加；在此之前，保持 CSV 的透明降级。</p>
+          </article>
+        </div>
+
+        <!-- <p class="quote reveal" style="margin-top:32px">DSH 对我来说不是“代写器”，而是一个可以把研究流程接起来的工作台。收数据这一环，终于不再只是复制粘贴。<span>END
+            NOTE</span></p> -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="notes" id="notes">
+    <div class="wrap">
+      <div class="notes-head">附：制作与脱敏说明 / NOTES</div>
+      <div class="notes-grid">
+
+        <div class="card">
+          <div class="spec-row"><span>PLUGIN</span><strong>@local/questionnaire-scan</strong></div>
+          <div class="spec-row"><span>OCR</span><strong>Windows.Media.Ocr</strong></div>
+          <div class="spec-row"><span>OFFICE</span><strong>无写入插件 / CSV</strong></div>
+          <div class="spec-row"><span>VISION</span><strong>DeepSeek-V4.1-Flash（可选外发）</strong></div>
+          <div class="spec-row"><span>MCP</span><strong>暂未配置</strong></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.body.classList.add('js');
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+      var sections = links.map(function (link) {
+        return document.querySelector(link.getAttribute('href'));
+      }).filter(Boolean);
+
+      function setActive(id) {
+        links.forEach(function (link) {
+          var active = link.getAttribute('href') === '#' + id;
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        var navObserver = new IntersectionObserver(function (entries) {
+          var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+          if (visible.length > 0) setActive(visible[0].target.id);
+        }, { rootMargin: '-18% 0px -70% 0px', threshold: 0 });
+        sections.forEach(function (section) { navObserver.observe(section); });
+
+        var revealObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+        Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (node) {
+          revealObserver.observe(node);
+        });
+      } else {
+        Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (node) {
+          node.classList.add('is-visible');
+        });
+      }
+
+      var progress = document.querySelector('.progress span');
+      function updateProgress() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        var ratio = max > 0 ? doc.scrollTop / max : 0;
+        if (progress) progress.style.width = (ratio * 100).toFixed(2) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+      updateProgress();
+    })();
+  </script>
+</body>
+
+</html>

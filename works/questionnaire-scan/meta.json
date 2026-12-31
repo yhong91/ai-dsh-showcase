@@ -1,0 +1,13 @@
+{
+  "assignment": "dsh",
+  "level": "grad",
+  "type": "html",
+  "title": "从纸面到表格：问卷扫描录入助手",
+  "authors": [
+    "吴需婷"
+  ],
+  "repo": "https://github.com/Cling-ing/Questionnaire-SCAN.git",
+  "date": "2026-12-03",
+  "summary": "面向教育研究的纸质问卷扫描、智能识别、人工校对与结构化数据导出插件。",
+  "consent": true
+}
