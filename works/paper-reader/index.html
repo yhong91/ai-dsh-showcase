@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="我的 DeepSeek Harness 个性化实践：一个从右侧边栏进入的论文阅读器，以及一套读—问—记的论文工作流。">
+<title>我的 DeepSeek Harness</title>
+<style>
+  :root{
+    --paper:#f6f1e6;
+    --paper-2:#fbf8f1;
+    --white:#fffdf8;
+    --ink:#1f2a33;
+    --ink-soft:#48565f;
+    --muted:#74808a;
+    --line:#e2d7c3;
+    --line-soft:#ece3d3;
+    --blue:#1f5fa8;
+    --blue-deep:#173f6b;
+    --amber:#f2b544;
+    --coral:#d96c4f;
+    --green:#4f7a5a;
+    --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+    --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;
+    --mono:"Cascadia Code","Consolas","SFMono-Regular",monospace;
+    --shadow:0 10px 30px rgba(70,52,26,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px;max-width:100%}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85;overflow-x:clip;max-width:100%;
+    background:
+      radial-gradient(1100px 560px at 8% -8%,#fdfaf3 0%,rgba(253,250,243,0) 62%),
+      radial-gradient(900px 520px at 102% 2%,#f2e7d4 0%,rgba(242,231,212,0) 58%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(120,95,55,.16) .6px,transparent .6px);
+    background-size:24px 24px;
+  }
+  a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+  img{max-width:100%}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
+  .progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;background:transparent}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--amber));transition:width .12s linear}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:26px;
+    height:66px;padding:0 clamp(20px,5vw,56px);
+    background:rgba(246,241,230,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(226,215,195,.75);
+  }
+  .brand{font-family:var(--serif);font-size:16px;letter-spacing:.04em;color:var(--ink);text-decoration:none;white-space:nowrap}
+  .brand b{color:var(--blue);font-weight:700}
+  .nav{display:flex;gap:20px;overflow:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{position:relative;font-size:12.5px;color:var(--muted);text-decoration:none;padding:8px 0;white-space:nowrap;letter-spacing:.04em}
+  .nav a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:2px;background:var(--blue);transition:right .25s ease}
+  .nav a:hover{color:var(--ink)}
+  .nav a.active{color:var(--ink)}
+  .nav a.active::after{right:0}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:clamp(46px,7vw,86px) clamp(20px,5vw,56px) 26px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(30px,5vw,64px);align-items:center}
+  .hero-grid>*,.split>*,.grid-3>*,.gallery>*,.reflect-grid>*,.outcomes>*,.credits>*,.config-row>*{min-width:0}
+  .kicker{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:11.5px;letter-spacing:.22em;color:var(--blue);text-transform:uppercase}
+  .kicker::before{content:"";width:34px;height:1px;background:var(--blue);opacity:.6}
+  h1{font-family:var(--serif);font-size:clamp(40px,5.4vw,64px);line-height:1.1;letter-spacing:-.015em;margin:0;font-weight:700;overflow-wrap:anywhere}
+  h1 .hl{white-space:nowrap}
+  code,.sub,.config-row h3,.definition .value,.credit li{overflow-wrap:anywhere}
+  /* marker highlight used on every heading (h1–h4) */
+  .hl{
+    padding:0 .12em;margin:0 -.12em;border-radius:2px;
+    background:linear-gradient(180deg,transparent 44%,rgba(242,181,68,.52) 44%,rgba(242,181,68,.46) 74%,transparent 74%);
+    -webkit-box-decoration-break:clone;box-decoration-break:clone
+  }
+  h1 .hl{
+    background:linear-gradient(180deg,transparent 44%,rgba(242,181,68,.62) 44%,rgba(242,181,68,.5) 74%,transparent 74%)
+  }
+  .subtitle{font-family:var(--serif);font-size:clamp(18px,2.1vw,23px);color:var(--blue-deep);margin:20px 0 0;line-height:1.6}
+  .lede{font-size:16px;line-height:1.95;color:var(--ink-soft);max-width:33em;margin:20px 0 0}
+  .meta{display:flex;flex-wrap:wrap;gap:9px;list-style:none;margin:24px 0 0;padding:0}
+  .meta li{border:1px solid var(--line);background:rgba(255,253,248,.72);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--ink-soft)}
+  .meta li b{color:var(--ink);font-weight:600}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px;letter-spacing:.04em;border:1px solid var(--ink);transition:transform .2s ease,background .2s ease}
+  .btn:hover{transform:translateY(-1px);background:#2c3a44}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{background:rgba(255,255,255,.55)}
+
+  .hero-shot{position:relative;transform:rotate(1.1deg)}
+  .hero-shot img{display:block;width:100%;border-radius:14px;border:1px solid #d8cab4;box-shadow:0 26px 60px rgba(62,46,22,.2);background:#fff}
+  .hero-shot::before{
+    content:"";position:absolute;width:92px;height:24px;border-radius:2px;z-index:2;
+    background:linear-gradient(180deg,rgba(242,222,184,.92),rgba(233,206,158,.78));
+    box-shadow:0 2px 6px rgba(100,80,40,.12);border:1px solid rgba(255,255,255,.45)
+  }
+  .hero-shot::before{top:-12px;left:36%;transform:rotate(-3deg)}
+  .hero-shot figcaption{margin:12px 0 0;font-size:11.5px;color:var(--muted);text-align:center;letter-spacing:.02em}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:clamp(40px,6vw,64px);padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat b{display:block;font-family:var(--serif);font-size:clamp(26px,3vw,34px);line-height:1.1;color:var(--blue);font-weight:700}
+  .stat span{display:block;margin-top:4px;font-size:12px;letter-spacing:.05em;color:var(--muted)}
+
+  /* ---------- sections ---------- */
+  .section{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:clamp(52px,7vw,92px) clamp(20px,5vw,56px)}
+  .section.alt{max-width:none;background:linear-gradient(180deg,rgba(255,253,248,.55),rgba(250,245,235,.75));border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+  .section.alt>.inner{max-width:1140px;margin:0 auto}
+  .section-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:28px}
+  .num{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(31,95,168,.35);background:rgba(255,253,248,.7);color:var(--blue);display:grid;place-items:center;font-family:var(--serif);font-size:14px;letter-spacing:.04em}
+  .eyebrow{margin:0 0 5px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  h2{font-family:var(--serif);font-size:clamp(29px,3.5vw,40px);line-height:1.25;margin:0;letter-spacing:-.01em}
+  h3{font-family:var(--serif);font-weight:700}
+  .lead{font-size:16.5px;line-height:2;color:var(--ink-soft);max-width:44em;margin:0}
+  .lead strong{color:var(--ink);font-weight:600}
+  .highlight{background:linear-gradient(transparent 58%,rgba(242,181,68,.55) 58%);padding:0 2px}
+
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .card .mini{font-size:10.5px;letter-spacing:.16em;color:var(--blue);text-transform:uppercase}
+  .card h3{font-size:20px;margin:8px 0 8px}
+  .card p{font-size:13.8px;line-height:1.85;color:var(--ink-soft);margin:0}
+  .card .glyph{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:15px;background:rgba(31,95,168,.08);color:var(--blue);border:1px solid rgba(31,95,168,.18);margin-bottom:10px}
+
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,3vw,34px);margin-top:26px;box-shadow:var(--shadow)}
+  .panel h3{font-size:22px;margin:0 0 14px}
+  .feature-list{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;list-style:none;margin:0;padding:0}
+  .feature-list li{display:flex;gap:11px;font-size:14.5px;line-height:1.8;color:var(--ink-soft)}
+  .check{flex:0 0 22px;width:22px;height:22px;margin-top:4px;border-radius:50%;display:grid;place-items:center;background:rgba(79,122,90,.12);color:var(--green);font-size:12px;font-weight:700}
+  .principle{margin:28px 0 0;padding:20px 26px;border-left:4px solid var(--amber);background:rgba(242,181,68,.1);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:clamp(18px,2.2vw,23px);line-height:1.7;color:var(--ink)}
+
+  /* ---------- config ---------- */
+  .config{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-top:24px}
+  .config-row{display:grid;grid-template-columns:1.15fr 1.15fr 1.55fr .95fr;gap:18px;padding:18px 22px;border-top:1px solid var(--line-soft);align-items:start}
+  .config-row:first-child{border-top:0}
+  .config-row.head{background:#f3ecdf;padding:12px 22px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .config-row h3{font-size:15px;margin:0 0 2px;line-height:1.5}
+  .config-row .sub{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:0}
+  .config-row p{font-size:12.8px;line-height:1.75;color:var(--ink-soft);margin:0}
+  .config-row .status{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .tag{display:inline-block;font-size:10.5px;line-height:1.6;padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .tag.self{background:rgba(242,181,68,.18);color:#805000;border-color:rgba(242,181,68,.55)}
+  .tag.builtin{background:rgba(31,95,168,.07);color:var(--blue);border-color:rgba(31,95,168,.24)}
+  .tag.used{background:rgba(79,122,90,.1);color:var(--green);border-color:rgba(79,122,90,.3)}
+  .tag.plain{color:var(--muted);border-color:var(--line)}
+  .tag.none{border-style:dashed;border-color:#c9bba3;color:var(--muted)}
+  .config-row.mcp{background:repeating-linear-gradient(135deg,#fcf8f0,#fcf8f0 9px,#f7f1e6 9px,#f7f1e6 18px)}
+  .aside-note{margin:18px 0 0;font-size:12.5px;line-height:1.9;color:var(--muted);border-left:2px solid var(--line);padding-left:14px}
+
+  /* ---------- plugin ---------- */
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,48px);margin-top:26px;align-items:start}
+  .definition{margin:0;padding:0;list-style:none}
+  .definition li{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .definition li:last-child{border-bottom:0}
+  .definition dt,.definition .label{font-size:12px;color:var(--muted);letter-spacing:.08em;padding-top:3px}
+  .definition .value{font-size:14px;line-height:1.8;color:var(--ink-soft)}
+  .definition .value b{color:var(--ink)}
+  .why{margin:0;padding:0;list-style:none;counter-reset:why}
+  .why li{position:relative;padding:0 0 14px 34px;font-size:14px;line-height:1.85;color:var(--ink-soft)}
+  .why li::before{counter-increment:why;content:counter(why);position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;display:grid;place-items:center;font-family:var(--serif)}
+
+  .prompt{position:relative;margin:24px 0 0;padding:24px 28px 24px 56px;background:var(--white);border:1px solid var(--line);border-radius:16px;font-family:var(--serif);font-size:15.5px;line-height:2;color:var(--ink);box-shadow:var(--shadow)}
+  .prompt::before{content:"“";position:absolute;left:18px;top:2px;font-family:var(--serif);font-size:58px;line-height:1;color:var(--amber)}
+  .prompt .copy{margin-top:14px;display:flex;justify-content:flex-end}
+  .copy button{font-family:var(--sans);font-size:11.5px;color:var(--blue);background:transparent;border:1px solid rgba(31,95,168,.3);border-radius:999px;padding:4px 12px;cursor:pointer;transition:background .2s ease}
+  .copy button:hover{background:rgba(31,95,168,.07)}
+  .prompt-note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+
+  .feature-quad{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .feature-quad .item{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .feature-quad .item h4{font-family:var(--serif);font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .feature-quad .item h4>span:first-child{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(242,181,68,.2);color:#805000;font-size:12px;font-family:var(--sans)}
+  .feature-quad .item p{font-size:13.2px;line-height:1.8;color:var(--ink-soft);margin:0}
+
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px;align-items:start}
+  .config-shot,.use-shot{margin-top:26px}
+  .shot{margin:0;cursor:zoom-in;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+  .shot.wide{grid-column:1/-1}
+  .shot img{display:block;width:100%;border-radius:10px;background:#f2f4f7}
+  .shot figcaption{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;line-height:1.6;color:var(--muted);padding:8px 6px 2px}
+  .shot figcaption .zoom{color:var(--blue);white-space:nowrap}
+  .gallery-note{margin:12px 0 0;font-size:11.5px;color:var(--muted)}
+
+  .timeline{list-style:none;margin:26px 0 0;padding:0;counter-reset:issue}
+  .timeline li{position:relative;margin-left:16px;padding:0 0 20px 40px;border-left:1px solid var(--line);counter-increment:issue}
+  .timeline li:last-child{padding-bottom:0;border-left-color:transparent}
+  .timeline li::before{content:counter(issue);position:absolute;left:-15px;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-size:12px;color:var(--blue)}
+  .timeline h4{margin:0 0 3px;font-family:var(--sans);font-size:14.5px;font-weight:600}
+  .timeline p{margin:0;font-size:13.2px;line-height:1.8;color:var(--ink-soft)}
+  .timeline .fix{margin-top:5px;font-size:12.5px;color:var(--green)}
+  .timeline .fix::before{content:"调整：";font-weight:600}
+
+  .credits{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+  .credit{background:rgba(255,253,248,.7);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .credit h4{margin:0 0 8px;font-family:var(--serif);font-size:16px}
+  .credit ul{margin:0;padding-left:18px;font-size:12.8px;line-height:1.85;color:var(--ink-soft)}
+  .credit li{margin-bottom:4px}
+  .limits{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .limit{font-size:11.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.5)}
+  .limit::before{content:"·";color:var(--coral);margin-right:6px;font-weight:700}
+
+  /* ---------- use ---------- */
+  .task{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:0 16px 16px 0;padding:22px 26px;box-shadow:var(--shadow)}
+  .task .label{font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .task p{margin:6px 0 0;font-family:var(--serif);font-size:clamp(18px,2.2vw,22px);line-height:1.75;color:var(--ink)}
+  .steps{list-style:none;margin:28px 0 0;padding:0;counter-reset:step}
+  .step{position:relative;display:grid;grid-template-columns:56px 1fr;gap:18px;padding:0 0 22px}
+  .step::before{counter-increment:step;content:"0" counter(step);font-family:var(--serif);font-size:22px;color:rgba(31,95,168,.45);line-height:1;padding-top:4px}
+  .step .body{border-bottom:1px dashed var(--line);padding-bottom:18px}
+  .step:last-child .body{border-bottom:0}
+  .step h4{margin:0 0 4px;font-size:15.5px}
+  .step p{margin:0;font-size:13.8px;line-height:1.85;color:var(--ink-soft)}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tool{font-size:10.5px;border-radius:6px;padding:2px 8px;background:rgba(31,95,168,.07);color:var(--blue);border:1px solid rgba(31,95,168,.16)}
+  .tool.skill{background:rgba(79,122,90,.08);color:var(--green);border-color:rgba(79,122,90,.22)}
+
+  .outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  .outcome{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .outcome b{display:block;font-family:var(--serif);font-size:26px;color:var(--blue);line-height:1.2}
+  .outcome span{font-size:12px;color:var(--muted)}
+  .human{background:rgba(217,108,79,.06);border:1px solid rgba(217,108,79,.25);border-radius:16px;padding:20px 22px;margin-top:22px}
+  .human h4{margin:0 0 10px;font-family:var(--serif);font-size:17px;color:#8d3d27}
+  .human ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+  .human li{position:relative;padding-left:24px;font-size:13px;line-height:1.7;color:var(--ink-soft)}
+  .human li::before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border:1px solid rgba(217,108,79,.5);border-radius:3px;background:#fff}
+  .afterword{font-size:13px;color:var(--muted);margin:16px 0 0}
+
+  /* ---------- reflection ---------- */
+  .reflect-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+  .reflect{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .reflect .mini{font-size:10.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .reflect h3{font-size:18px;margin:6px 0 10px}
+  .reflect ul{margin:0;padding-left:18px;font-size:13px;line-height:1.85;color:var(--ink-soft)}
+  .reflect li{margin-bottom:6px}
+  .closing{margin:34px 0 0;text-align:center;font-family:var(--serif);font-size:clamp(19px,2.4vw,26px);line-height:1.8;color:var(--ink)}
+  .closing span{background:linear-gradient(transparent 62%,rgba(242,181,68,.5) 62%)}
+
+  /* ---------- footer ---------- */
+  footer{position:relative;z-index:1;background:#1f2a33;color:#cfc8ba;margin-top:20px;padding:44px 0 34px}
+  footer .inner{max-width:1140px;margin:0 auto;padding:0 clamp(20px,5vw,56px);display:grid;grid-template-columns:1.6fr .9fr;gap:28px}
+  footer h4{margin:0 0 10px;font-family:var(--serif);font-size:16px;color:#f4efe4}
+  footer .hl{background:linear-gradient(180deg,transparent 44%,rgba(242,181,68,.28) 44%,rgba(242,181,68,.2) 74%,transparent 74%)}
+  footer p{margin:0 0 6px;font-size:12.3px;line-height:1.85;color:#b9b1a3}
+  footer .fine{margin-top:14px;font-size:11px;color:#8f887c}
+  footer .seal{justify-self:end;text-align:right;font-family:var(--serif);font-size:13px;color:#e7dfd0;line-height:2}
+
+  .totop{position:fixed;right:22px;bottom:22px;z-index:65;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(31,42,51,.86);color:#fff;font-size:16px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+  .totop.show{opacity:1;pointer-events:auto}
+  .totop:hover{transform:translateY(-2px)}
+
+  .lightbox{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(18,23,28,.9);padding:4vw}
+  .lightbox.open{display:grid}
+  .lightbox img{max-width:100%;max-height:84vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#fff}
+  .lightbox .cap{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#d8d2c6;font-size:12.5px;padding:0 6vw}
+  .lightbox .close{position:absolute;top:16px;right:20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-shot{order:-1;max-width:760px;margin:0 auto}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid-3,.reflect-grid{grid-template-columns:1fr}
+    .split{grid-template-columns:1fr}
+    .credits{grid-template-columns:1fr}
+    .outcomes{grid-template-columns:1fr}
+    .feature-list{grid-template-columns:1fr}
+    .feature-quad{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr}
+    .human ul{grid-template-columns:1fr}
+    footer .inner{grid-template-columns:1fr}
+    footer .seal{justify-self:start;text-align:left}
+  }
+  @media (max-width:820px){
+    .nav{display:none}
+    .config-row{grid-template-columns:1fr 1fr;gap:10px 14px;padding:16px 18px}
+    .config-row.head{display:none}
+    .config-row .status{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+    .prompt{padding:22px 20px 22px 44px;font-size:14.5px}
+    .prompt::before{font-size:44px;left:12px}
+  }
+  @media (max-width:560px){
+    body{font-size:15px}
+    h1{font-size:36px}
+    .meta{flex-direction:column;align-items:flex-start}
+    .definition li{grid-template-columns:1fr;gap:2px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .btn,.nav a::after,.totop{transition:none}
+  }
+  @media print{
+    body{background:#fff;font-size:10.5pt}
+    body::before,.topbar,.progress,.totop,.lightbox,.hero-actions,.copy{display:none!important}    .hero,.section{padding:18pt 0;max-width:none}
+    .section.alt{background:#fff}
+    .card,.panel,.config,.task,.shot,.reflect,.outcome{box-shadow:none;break-inside:avoid}
+    .gallery{grid-template-columns:1fr 1fr}
+    .reveal{opacity:1!important;transform:none!important}
+    a{color:inherit;text-decoration:none}
+    footer{background:#fff;color:#333;border-top:1px solid #ccc}
+    footer h4,footer p{color:#333}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#top"><b>我的 DeepSeek Harness</b></a>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#about" class="active">我的 Harness</a>
+    <a href="#config">配置清单</a>
+    <a href="#plugin">自制插件</a>
+    <a href="#use">一次使用</a>
+    <a href="#reflect">使用体会</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">DSH 个性化实践 · 作业</p>
+        <h1><span class="hl">我的</span><br><span class="hl">DeepSeek Harness</span></h1>
+        <p class="subtitle">一个研究生的「读—问—记」论文工作台</p>
+        <p class="lede">我不想再在阅读器和对话框之间来回复制粘贴。我想要一个工作台：原文在右手边，问题在左手边，笔记留在纸上，第二天打开还在原处。</p>
+        <ul class="meta">
+          <li><b>姓名</b> 石甜甜</li>
+          <li><b>提交</b> 2026 年 12 月</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn" href="#plugin">看看我做的插件</a>
+          <a class="btn ghost" href="#config">先看配置清单</a>
+          <a class="btn ghost" href="https://github.com/Shutdown233/paper-reader" target="_blank" rel="noopener">查看插件源码</a>
+        </div>
+      </div>
+      <figure class="hero-shot">
+        <img src="assets/hero-reader.png" alt="论文阅读器真实截图：左侧是对话输入区，右侧是保留原版式的 PDF 论文页面，标题句已高亮。">
+        <figcaption>真实截图 · 左侧提问，右侧读原文，高亮和批注留在页面上</figcaption>
+      </figure>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>1</b><span>个自制插件</span></div>
+      <div class="stat"><b>3</b><span>类扩展位：插件 / 技能 / MCP</span></div>
+      <div class="stat"><b>56</b><span>条中英双语界面文案</span></div>
+      <div class="stat"><b>0</b><span>个 MCP（暂未配置）</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 01 ABOUT ================= -->
+  <section class="section" id="about">
+    <div class="section-head">
+      <div class="num">01</div>
+      <div><p class="eyebrow">My Harness</p><h2><span class="hl">我的 DeepSeek Harness</span></h2></div>
+    </div>
+    <p class="lead"><strong>读文献、做观察、写方案</strong>，是我日常绕不开的三件事。它们都要求我在“原文”和“表达”之间来回穿梭。过去我读 PDF 的方式是：开一个阅读器，再开一个对话框，遇到不懂的就复制、粘贴。复制会丢版式，粘贴会丢上下文，笔记则散落在便签、文档和脑子里。</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="glyph">读</div>
+        <div class="mini">Need 01</div>
+        <h3><span class="hl">读得进去</span></h3>
+        <p>中英文论文、学位论文、研究报告，图表、公式、脚注都要在原来的位置。重排之后的“纯文本”，对我理解研究方法几乎没有帮助。</p>
+      </div>
+      <div class="card">
+        <div class="glyph">问</div>
+        <div class="mini">Need 02</div>
+        <h3><span class="hl">问得具体</span></h3>
+        <p>不要脱离原文空谈。选中哪一段，就问哪一段；问题里带着原文，AI 的回答才有落点，我也更容易核对。</p>
+      </div>
+      <div class="card">
+        <div class="glyph">记</div>
+        <div class="mini">Need 03</div>
+        <h3><span class="hl">记得下来</span></h3>
+        <p>高亮和批注要落在原文位置，下次打开还在。笔记不是给“收藏夹”看的，是给下一次写作和观察用的。</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="hl">所以我希望这个工作台长这样</span></h3>
+      <ul class="feature-list">
+        <li><span class="check">✓</span><span>右侧边栏常驻，阅读不离开会话</span></li>
+        <li><span class="check">✓</span><span>PDF 按原始排版渲染，文字可以选中</span></li>
+        <li><span class="check">✓</span><span>选中文字就出现菜单：高亮 / 笔记 / 在会话中提问</span></li>
+        <li><span class="check">✓</span><span>中文界面默认中文提问，切换英文界面自动变英文</span></li>
+        <li><span class="check">✓</span><span>高亮按页保存，缩放、滚动、重开都不跑位</span></li>
+        <li><span class="check">✓</span><span>PDF 引擎随包本地加载，断网也能读</span></li>
+      </ul>
+    </div>
+
+    <blockquote class="principle">原文优先，问题随手，笔记可回。<br>工具不抢注意力，只把一件事做顺。</blockquote>
+  </section>
+
+  <!-- ================= 02 CONFIG ================= -->
+  <section class="section alt" id="config">
+    <div class="inner">
+      <div class="section-head">
+        <div class="num">02</div>
+        <div><p class="eyebrow">Configuration</p><h2><span class="hl">我的配置清单</span></h2></div>
+      </div>
+      <p class="lead">下面按实际安装和使用记录列出，不用“看起来很多”来凑数。作业里提到的社区插件是参考案例，我没有全部安装；未配置的类别，如实写“暂未配置”。</p>
+
+      <div class="config">
+        <div class="config-row head">
+          <div>名称</div><div>来源 / 制作方式</div><div>用途与使用情况</div><div>状态</div>
+        </div>
+
+        <div class="config-row">
+          <div>
+            <h3><span class="hl">论文阅读 Paper reader</span></h3>
+            <div class="sub">@local/paper-reader</div>
+            <div style="margin-top:8px"><span class="tag self">自制插件</span></div>
+          </div>
+          <p>在 DSH 的创造模式中通过对话把需求交给 AI，生成插件包后以本地 bundle 的方式安装；界面、笔记存储和提问流程都在这次作业里完成。</p>
+          <p>右侧边栏读 PDF、原版式显示、选中高亮/笔记、把原文引用到会话中提问。<b>本次作业的核心，已安装启用并实际使用。</b></p>
+          <div class="status"><span class="tag used">已启用</span><span class="tag plain">实际使用</span></div>
+        </div>
+
+        <div class="config-row">
+          <div>
+            <h3><span class="hl">文档预览 Document preview</span></h3>
+            <div class="sub">dsh-client-ui-sidebar-documentpreview</div>
+            <div style="margin-top:8px"><span class="tag builtin">内置插件</span></div>
+          </div>
+          <p>DSH 自带。提供工作区文件的预览能力，其中包含一套随应用分发的 PDF.js 构建。</p>
+          <p>我的阅读器复用它的 PDF 渲染内核（Apache-2.0）来保证离线与原版式，<b>没有改动它的界面</b>，只在自己的插件里按需加载渲染 API。</p>
+          <div class="status"><span class="tag used">间接使用</span></div>
+        </div>
+
+        <div class="config-row">
+          <div>
+            <h3><span class="hl">dsh-doc</span></h3>
+            <div class="sub">技能 · DSH 自带</div>
+            <div style="margin-top:8px"><span class="tag builtin">内置技能</span></div>
+          </div>
+          <p>DSH 自带的文档与源码查询技能，用来确认右侧边栏的扩展点、标签页注册方式，以及 PDF 文本层的实现细节。</p>
+          <p>制作插件时反复使用：先查接口，再写代码，避免凭印象猜 API。</p>
+          <div class="status"><span class="tag used">制作时使用</span></div>
+        </div>
+
+        <div class="config-row">
+          <div>
+            <h3><span class="hl">office / docx / pptx / xlsx</span></h3>
+            <div class="sub">技能 · DSH 自带</div>
+            <div style="margin-top:8px"><span class="tag builtin">内置技能</span></div>
+          </div>
+          <p>DSH 自带的 Office 文档技能，覆盖 Word、PowerPoint、Excel 的生成、读取与校验。</p>
+          <p>已具备，计划用于教案、汇报 PPT 和观察数据表；<b>本次作业未直接调用</b>，所以不把它写成“已使用”。</p>
+          <div class="status"><span class="tag plain">已具备</span><span class="tag plain">本次未用</span></div>
+        </div>
+
+        <div class="config-row mcp">
+          <div>
+            <h3><span class="hl">MCP</span></h3>
+            <div class="sub">Model Context Protocol</div>
+          </div>
+          <p>——</p>
+          <p>暂未配置。目前的工作流用插件和内置技能已经跑通，不想为了清单好看而接一个用不上的服务。</p>
+          <div class="status"><span class="tag none">暂未配置</span></div>
+        </div>
+      </div>
+
+      <p class="aside-note">说明：作业中提到的 dsh-media-desk、dsh-guizang-design、dsh-context、agenero-dsh 是社区参考案例，我没有安装。原因很简单：我更需要先把自己每天都会做的“读一篇论文”跑通，而不是先装满工具箱。</p>
+
+      <figure class="shot wide config-shot">
+        <img src="assets/plugins.png" alt="插件管理页真实截图：已安装插件中显示“论文阅读”，右侧开关处于启用状态。">
+        <figcaption><span>插件管理页：论文阅读已安装并启用，描述与右侧边栏入口一致（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= 03 PLUGIN ================= -->
+  <section class="section" id="plugin">
+    <div class="section-head">
+      <div class="num">03</div>
+      <div><p class="eyebrow">Made by me</p><h2><span class="hl">我自己制作的插件</span></h2></div>
+    </div>
+    <p class="lead"><strong>论文阅读 Paper reader</strong>，包名 <code style="font-family:var(--mono);font-size:.9em">@local/paper-reader</code>。它把右侧边栏变成一张可以写字的论文纸：上传 PDF、按原版式阅读、选中文字就能高亮、记笔记，或把这段话送进会话里提问。</p>
+
+    <div class="split">
+      <div>
+        <ul class="definition">
+          <li><span class="label">名称</span><span class="value"><b>论文阅读 Paper reader</b>（自制插件，右侧边栏标签页）</span></li>
+          <li><span class="label">入口</span><span class="value">展开会话右侧边栏，在“工具”页点“论文阅读”；若它是唯一入口，展开即打开。</span></li>
+          <li><span class="label">形态</span><span class="value">不是单文件 HTML，而是本地插件包：Host 侧空插件 + Client 侧界面 + 一个按需加载的 PDF 渲染 chunk。</span></li>
+          <li><span class="label">数据</span><span class="value">PDF 原文、高亮和笔记都保存在本机浏览器（IndexedDB），不上传服务器。</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:18px;margin:0 0 10px"><span class="hl">为什么做它</span></h3>
+        <ol class="why">
+          <li>内置预览能“看”，但看完就结束了：没有把“看到哪、想到什么”留下来。</li>
+          <li>把段落复制到对话框，会丢掉页码、版式和上下文，回头核对很费劲。</li>
+          <li>社区里有论文阅读方向的作品，但我更想要一个贴合自己动作的版本：右侧常驻、选中即问、中文默认。</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:34px 0 0"><span class="hl">我向 AI 提出的需求</span></h3>
+    <p class="lead" style="margin:14px 0 0;font-size:14.5px">这不是手写代码：我在 DSH 的创造模式里把下面这段话交给 AI（专业信息已隐去），再根据生成结果安装、测试、返工。</p>
+    <blockquote class="prompt" id="promptText">
+      你现在是一名研究生，请根据图片中的要求，创建一个从右侧边栏进入的论文阅读器，支持上传论文，完整保留原始排版、字体、图片及其他内容，不丢失信息。选中文字后显示悬浮菜单，提供高亮、添加笔记和在会话中提问三个选项。默认提问 prompt 的语言应与界面语言一致。
+      <div class="copy"><button type="button" id="copyPrompt">复制需求原文</button></div>
+    </blockquote>
+    <p class="prompt-note">这句话后来成了我的验收标准：右侧边栏、原版式、三个菜单项、双语 prompt，缺一不可。</p>
+
+    <div class="feature-quad">
+      <div class="item"><h4><span>1</span><span class="hl">原版式，不重排</span></h4><p>页面用 PDF 自己的矢量内容绘制，字体、公式、图表、页眉页脚保持原位；上层透明文本层负责选中与复制。</p></div>
+      <div class="item"><h4><span>2</span><span class="hl">选中即菜单</span></h4><p>松开鼠标出现三个选项；跨页选择会按页分别落高亮，批注记在起始页，原文只存一份。</p></div>
+      <div class="item"><h4><span>3</span><span class="hl">笔记能回去</span></h4><p>高亮按页保存为相对坐标，缩放、滚动、窗口变化都不跑位；笔记面板点一条就跳回那一页。</p></div>
+      <div class="item"><h4><span>4</span><span class="hl">提问带原文</span></h4><p>选中段落以引用形式进入输入框，默认问题跟随界面语言；问题可改，改完再发送。</p></div>
+    </div>
+
+    <h3 style="font-size:20px;margin:36px 0 0"><span class="hl">功能与界面</span></h3>
+    <div class="gallery">
+      <figure class="shot wide">
+        <img src="assets/reader-full.png" alt="论文阅读器整体真实截图：左侧对话，右侧打开《家园共育视角下小班幼儿生活自理能力培养策略研究》，第 11/92 页，标题句已高亮。">
+        <figcaption><span>① 右侧边栏读原文：第 11 / 92 页，标题句已高亮，页码、缩放、笔记入口都在一列里（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+      <figure class="shot wide">
+        <img src="assets/menu.png" alt="三项悬浮菜单真实截图：选中一段文字后出现高亮、笔记、在会话中提问三个选项。">
+        <figcaption><span>② 选中文字后的三项悬浮菜单：高亮 / 笔记 / 在会话中提问（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/ask.png" alt="在会话中提问真实截图：选中《幼儿园教育指导纲要（试行）》，默认中文问题已填好。">
+        <figcaption><span>③ 在会话中提问：原文作为引用，默认中文问题已填好（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/note.png" alt="添加笔记真实截图：选中正文后打开笔记弹层，填写批注。">
+        <figcaption><span>④ 添加笔记：选中文字后就地写批注，批注与原文一起保存（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+      <figure class="shot wide">
+        <img src="assets/marks.png" alt="标记与笔记面板真实截图：第 11 页的两处高亮列在面板中，可跳回或删除。">
+        <figcaption><span>⑤ 标记与笔记面板：第 11 页的两处高亮都在，可跳回原文（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+    </div>
+    <p class="gallery-note">以上均为插件实际运行截图。</p>
+
+    <h3 style="font-size:20px;margin:38px 0 0"><span class="hl">测试中发现的问题，和我是怎么改的</span></h3>
+    <ol class="timeline">
+      <li>
+        <h4><span class="hl">页面能打开，但滚不动</span></h4>
+        <p>第一版右侧栏只显示了第一屏，后面的页面被裁掉。原因是阅读器主体缺少高度约束，滚动容器被内容撑高，<code>overflow:auto</code> 没有生效。</p>
+        <p class="fix">给主体补上纵向 flex 和 <code>min-height:0</code>，让滚动容器真正拿到剩余高度。</p>
+      </li>
+      <li>
+        <h4><span class="hl">切换论文后，高亮和笔记不见了</span></h4>
+        <p>从文档库切走再切回，之前的高亮消失。排查发现打开文档时用了列表里的旧记录，600 毫秒后的页码保存又把旧标记写了回去。</p>
+        <p class="fix">打开文档时重新从 IndexedDB 读取最新记录，并给连续点击加序号保护；保存标记时同步更新文档列表。</p>
+      </li>
+      <li>
+        <h4><span class="hl">加载失败后，点“重试”仍然停在错误页</span></h4>
+        <p>PDF 加载失败后，错误状态没有被清除；即使第二次已经加载成功，界面仍显示失败。</p>
+        <p class="fix">每次加载开始和成功时都清空错误状态，重试走同一条加载路径。</p>
+      </li>
+      <li>
+        <h4><span class="hl">侧边栏一窄，工具栏就挤成一团</span></h4>
+        <p>页码、缩放百分比、五个按钮和标题在 300–400px 的侧栏里互相挤压，标题几乎看不见。</p>
+        <p class="fix">按容器宽度进入紧凑模式：隐藏页码和缩放百分比，收窄标题，保留最常用的按钮。</p>
+      </li>
+      <li>
+        <h4><span class="hl">选中文字后，菜单偶尔不出现</span></h4>
+        <p>一次重构选区逻辑后，处理函数里残留了一个已删除的变量，任何一次选中都会在显示菜单前报错。</p>
+        <p class="fix">删掉残留引用，改为先按页收集选区矩形，再用“没有有效矩形”统一兜底；补了选中、高亮、笔记、提问四条交互测试。</p>
+      </li>
+      <li>
+        <h4><span class="hl">跨页选择只高亮了第一页</span></h4>
+        <p>选区跨页时，文字取的是完整选区，矩形却只落在起始页，后一页看起来“没选中”。</p>
+        <p class="fix">按页分组矩形，每页生成一条高亮；批注只记在起始页，避免同一条笔记出现多次。</p>
+      </li>
+      <li>
+        <h4><span class="hl">提问只插入了引用，问题丢了</span></h4>
+        <p>输入框的插入操作有成功/失败返回值，第一版没有检查；编辑器状态变化时，问题文本可能被静默丢弃，提示却仍显示“已插入”。</p>
+        <p class="fix">检查两次插入的返回值，失败时重新捕获光标再试一次；仍然失败就明确提示“引用已插入，问题请手动补充”。</p>
+      </li>
+    </ol>
+
+    <div class="credits">
+      <div class="credit">
+        <h4><span class="hl">参考来源与个人改动</span></h4>
+        <ul>
+          <li>右侧边栏的标签页扩展点来自 DSH 官方 <code>dsh-client-ui-sidebar-right</code> 的公开接口。</li>
+          <li>PDF 渲染复用 DSH 文档预览随包分发的 PDF.js 6.3 构建（Apache-2.0），仅按需加载渲染与文本层 API，未改其界面。</li>
+          <li>没有复制社区论文插件的代码；功能和界面按自己的阅读动作重新设计。</li>
+          <li>自写部分：阅读器界面、选区→高亮坐标、笔记存储、提问流程、双语 prompt、窄栏适配与错误处理。</li>
+        </ul>
+      </div>
+      <div class="credit">
+        <h4><span class="hl">边界与限制（如实说明）</span></h4>
+        <ul>
+          <li>只支持 PDF；扫描版没有文本层，能读但选不中文字，需要先 OCR。</li>
+          <li>高亮和笔记只存在当前浏览器，不跨设备同步，也不写回 PDF 文件。</li>
+          <li>单文件上限 60 MB；超大文档首次打开要逐页读取尺寸，会等几秒。</li>
+          <li>加密 PDF、旋转页面的高亮对齐尚未专门处理。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="limits">
+      <span class="limit">PDF only</span><span class="limit">无 OCR</span><span class="limit">本地存储</span><span class="limit">无翻译</span><span class="limit">60 MB 上限</span>
+    </div>
+  </section>
+
+  <!-- ================= 04 USE ================= -->
+  <section class="section alt" id="use">
+    <div class="inner">
+      <div class="section-head">
+        <div class="num">04</div>
+        <div><p class="eyebrow">In practice</p><h2><span class="hl">一次实际使用</span></h2></div>
+      </div>
+
+      <div class="task">
+        <div class="label">任务</div>
+        <p>读《家园共育视角下小班幼儿生活自理能力培养策略研究——以济宁市 T 幼儿园为例》，把“研究意义”和《幼儿园教育指导纲要（试行）》的相关论述标出来，整理成一页文献卡片，并提炼三条能放进班级观察的要点。</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="body">
+            <h4><span class="hl">把论文拖进右侧边栏</span></h4>
+            <p>92 页的学位论文，脚注、页码、CNKI 水印都保持原样；工具栏显示“第 11 / 92 页”，121% 缩放下正文仍然清楚，不用另开窗口。</p>
+            <div class="tools"><span class="tool">论文阅读</span></div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="body">
+            <h4><span class="hl">把“研究意义”的分论点标出来</span></h4>
+            <p>选中“（1）有助于丰富既有的幼儿生活能力教育研究”等标题句，点高亮；再翻到第 15 页，选中《幼儿园教育指导纲要（试行）》的相关表述，添加笔记：“可与《3—6 岁儿童学习与发展指南》里‘具有基本的生活自理能力’对照。”</p>
+            <div class="tools"><span class="tool">论文阅读</span><span class="tool">高亮</span><span class="tool">笔记</span></div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="body">
+            <h4><span class="hl">选中政策条文，直接在会话里提问</span></h4>
+            <p>点“在会话中提问”，默认中文问题“请解释这段选文的含义，并说明它在论文论证中的作用。”已经填好；我保留原问题直接插入对话，先让它解释原文，再追问“结合我的观察记录，这句话可以落成哪几条指标”。</p>
+            <div class="tools"><span class="tool">论文阅读</span><span class="tool">在会话中提问</span><span class="tool skill">会话</span></div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="body">
+            <h4><span class="hl">把回答压成一页文献卡片</span></h4>
+            <p>AI 先解释“这段话在说什么”，再说明它在论证中的作用。我把其中能站得住的部分补进笔记，再人工压成一页卡片：研究问题、样本、方法、研究意义、可借用的观察指标。</p>
+            <div class="tools"><span class="tool skill">会话</span><span class="tool">笔记</span></div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="body">
+            <h4><span class="hl">第二天回看，还在原处</span></h4>
+            <p>重新打开阅读器，仍停在第 11 页，两处高亮和笔记都在；点笔记面板里的条目，可以直接跳回对应页。</p>
+            <div class="tools"><span class="tool">论文阅读</span></div>
+          </div>
+        </li>
+      </ol>
+
+      <figure class="shot wide use-shot">
+        <img src="assets/chat.png" alt="会话回答真实截图：AI 先解释引用段落的含义，再说明它在论文论证中的作用。">
+        <figcaption><span>提问后的回答：先解释“这段话在说什么”，再说明它在论证中的作用（真实截图）</span><span class="zoom">点击放大</span></figcaption>
+      </figure>
+
+      <div class="outcomes">
+        <div class="outcome"><b>1</b><span>页文献卡片</span></div>
+        <div class="outcome"><b>3</b><span>条观察要点</span></div>
+        <div class="outcome"><b>1</b><span>份待补文献清单</span></div>
+      </div>
+
+      <div class="human">
+        <h4><span class="hl">哪些地方必须人工检查</span></h4>
+        <ul>
+          <li>PDF 是否缺页，脚注、页码、CNKI 水印有没有错位，字体是否正常。</li>
+          <li>AI 引用的原文是否与页码、段落对得上，有没有把两段话拼在一起。</li>
+          <li>术语译法是否符合学科领域的习惯，尤其是“自理能力”“家园共育”“支持”这类词。</li>
+          <li>结论有没有超出原文证据；不确定的地方回到原文重读，不把 AI 的概括当引文。</li>
+        </ul>
+      </div>
+      <p class="afterword">这次实际使用也暴露了一个真实限制：扫描版 PDF 没有文本层，选不中文字。这类文献目前只能先 OCR，再放进来读。</p>
+    </div>
+  </section>
+
+  <!-- ================= 05 REFLECT ================= -->
+  <section class="section" id="reflect">
+    <div class="section-head">
+      <div class="num">05</div>
+      <div><p class="eyebrow">Reflection</p><h2><span class="hl">使用体会</span></h2></div>
+    </div>
+
+    <div class="reflect-grid">
+      <div class="reflect">
+        <div class="mini">Most useful</div>
+        <h3><span class="hl">最有帮助的</span></h3>
+        <ul>
+          <li>右侧边栏 + 选中提问：省掉复制粘贴，也保住了上下文。</li>
+          <li>原版式渲染：图表、公式、脚注都在，读方法部分时尤其重要。</li>
+          <li>高亮按页保存：第二天回来还能接着读，不用重新找位置。</li>
+        </ul>
+      </div>
+      <div class="reflect">
+        <div class="mini">Not yet</div>
+        <h3><span class="hl">目前的不足</span></h3>
+        <ul>
+          <li>只支持 PDF；扫描版、CAJ 都还需要别的工具。</li>
+          <li>没有 OCR、翻译和全文搜索，英文文献读得还是慢。</li>
+          <li>笔记不跨设备，也没法和文献管理软件打通。</li>
+          <li>大文件首次打开偏慢，缺少进度提示。</li>
+        </ul>
+      </div>
+      <div class="reflect">
+        <div class="mini">Next</div>
+        <h3><span class="hl">希望改进的方向</span></h3>
+        <ul>
+          <li>加 OCR 与中英对照，先解决“读得慢”。</li>
+          <li>笔记导出 Markdown / Word，直接进综述卡片。</li>
+          <li>按主题聚合多篇论文，做一张可追溯的文献矩阵。</li>
+          <li>把“提问模板”做成可配置，适配方法、理论、讨论不同章节。</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="closing">这次作业我只做了一个插件。它不大，但它嵌进了我每天都会做的一个动作里。<br><span>比起装很多插件，我更想先把“读一篇论文”这件事做顺。</span></p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="inner">
+    <div>
+      <h4><span class="hl">关于这份作业</span></h4>
+      <p>网页提交：样式与脚本内联，截图以相对路径放在 assets/，断网也能正常显示；参考链接之外不依赖任何在线资源。</p>
+      <p>插件实现参考 DeepSeek Harness 官方右侧边栏与文档预览的公开接口；PDF 渲染复用其随包分发的 PDF.js 构建（Apache-2.0）。</p>
+      <p class="fine">页面中的截图均来自实际运行环境。</p>
+    </div>
+    <div class="seal">
+      2026 年 12 月
+    </div>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看大图">
+  <button class="close" id="lightboxClose" type="button" aria-label="关闭">×</button>
+  <img id="lightboxImg" alt="查看大图">
+  <div class="cap" id="lightboxCap"></div>
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById('progressBar');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    bar.style.width = (ratio * 100).toFixed(2) + '%';
+    toTop.classList.toggle('show', window.scrollY > 900);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  toTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var navObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (s) { navObserver.observe(s); });
+  }
+
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.section, .card, .panel, .shot, .reflect, .task'));
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reveals.forEach(function (el) { el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        obs.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    reveals.forEach(function (el) { revealObserver.observe(el); });
+  }
+
+  var copyBtn = document.getElementById('copyPrompt');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = document.getElementById('promptText').innerText.replace('复制需求原文', '').trim();
+      function done() {
+        copyBtn.textContent = '已复制';
+        setTimeout(function () { copyBtn.textContent = '复制需求原文'; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { copyBtn.textContent = '复制失败'; }
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxCap = document.getElementById('lightboxCap');
+  var closeBtn = document.getElementById('lightboxClose');
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+    document.body.style.overflow = '';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.shot'), function (fig) {
+    fig.addEventListener('click', function () {
+      var img = fig.querySelector('img');
+      var cap = fig.querySelector('figcaption span');
+      if (!img) return;
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightboxCap.textContent = cap ? cap.textContent : '';
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    });
+  });
+  closeBtn.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (event) { if (event.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox(); });
+})();
+</script>
+</body>
+</html>
