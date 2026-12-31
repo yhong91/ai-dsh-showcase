@@ -1,0 +1,18 @@
+{
+  "assignment": "dsh",
+  "title": "教育管理科研工作台",
+  "authors": [
+    "柯枫红"
+  ],
+  "level": "grad",
+  "type": "html",
+  "repo": "https://github.com/KK115399/eduadmin-dsh",
+  "date": "2026-11-18",
+  "summary": "把教育管理文献的导入、精读、方法统计、矩阵与 GB/T 7714 引文收进 DSH 右侧面板。",
+  "consent": true,
+  "tags": [
+    "教育管理",
+    "文献综述",
+    "GB/T 7714"
+  ]
+}
