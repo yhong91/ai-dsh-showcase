@@ -1,0 +1,14 @@
+{
+  "assignment": "dsh",
+  "title": "选图喵：摄影初选工作台",
+  "authors": [
+    "朱思宇"
+  ],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/huamiaomiaomiao/dsh-xuantumiao",
+  "date": "2026-12-31",
+  "summary": "把原片安全导入、AI 初选、人工复核和分类导出，收进 DSH 侧栏的摄影工作台。",
+  "thumbnail": "assets/cover.webp",
+  "consent": true
+}
