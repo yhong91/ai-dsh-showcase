@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="选图喵 Xuantumiao：跑在 DeepSeek Harness 里的摄影素材初选与交付插件。">
+  <meta name="author" content="朱思宇">
+  <title>选图喵 Xuantumiao · 我的 DeepSeek Harness 个人作业</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="选图喵 Xuantumiao，回到页面顶部">
+        <img src="assets/icon.svg" alt="" width="28" height="28">
+        <span class="brand-name">选图喵</span>
+        <span class="brand-sub">Xuantumiao</span>
+      </a>
+      <nav class="topnav" aria-label="章节导航">
+        <a href="#my-dsh" aria-label="01 我的 DSH"><span class="nav-num">01</span><span class="nav-label">我的 DSH</span></a>
+        <a href="#config" aria-label="02 配置清单"><span class="nav-num">02</span><span class="nav-label">配置清单</span></a>
+        <a href="#plugin" aria-label="03 自制插件"><span class="nav-num">03</span><span class="nav-label">自制插件</span></a>
+        <a href="#one-run" aria-label="04 一次实际使用"><span class="nav-num">04</span><span class="nav-label">一次实际使用</span></a>
+        <a href="#reflection" aria-label="05 使用体会"><span class="nav-num">05</span><span class="nav-label">使用体会</span></a>
+      </nav>
+      <div class="course-tag">AI Introduction<br>2026–2027 秋</div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <p class="kicker">AI INTRODUCTION · 我的 DEEPSEEK HARNESS</p>
+            <h1><span class="h1-cn">选图喵</span><span class="h1-en">Xuantumiao</span></h1>
+            <p class="tagline">拍完一整天，剩下的先交给选图喵。</p>
+            <p class="lede">一个跑在 DeepSeek Harness 里的摄影后期第一站：把原片安全导出、初选、人工复核和分类导出，接成一条不必先打开 Lightroom 的工作流。</p>
+            <div class="hero-keywords" aria-label="设计原则">
+              <span>原片只读</span>
+              <span>AI 只看，插件来算</span>
+              <span>人工终审</span>
+              <span>本地优先</span>
+            </div>
+            <p class="byline">朱思宇<span>本科生 · 2026.12.31</span></p>
+          </div>
+
+          <figure class="hero-art">
+            <div class="art-frame">
+              <img src="assets/preview.svg" alt="示意图：拍摄素材经过筛选，被分进不同分类的文件夹" width="640" height="300">
+            </div>
+            <figcaption>FIG. 01 — 从一张接触印样，到分好类的文件夹。插件自带工作流示意图。</figcaption>
+          </figure>
+        </div>
+
+        <div class="hero-stats" aria-label="作品关键数据">
+          <div class="hero-stat">
+            <span class="stat-number">129</span>
+            <span class="stat-caption">张 ARW 原片<br>一次真实场次</span>
+          </div>
+          <div class="hero-stat">
+            <span class="stat-number">9</span>
+            <span class="stat-caption">个评价维度<br>五套权重方案</span>
+          </div>
+          <div class="hero-stat">
+            <span class="stat-number">4</span>
+            <span class="stat-caption">道一票否决门槛<br>独立于综合分</span>
+          </div>
+          <div class="hero-stat">
+            <span class="stat-number">6</span>
+            <span class="stat-caption">个 Agent 工具<br>与面板共用服务</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="my-dsh">
+      <div class="wrap">
+        <header class="chapter-head">
+          <div class="chapter-num" aria-hidden="true">01</div>
+          <div>
+            <p class="chapter-kicker">MY DSH</p>
+            <h2>我的 DSH</h2>
+            <p class="lead">我把 DSH 当成摄影素材的初选与交付入口。不是让它替我“修得更好看”，而是让它接管拍摄结束之后、后期开始之前那段最重复的路。</p>
+          </div>
+        </header>
+
+        <div class="chapter-body">
+          <div class="two-col">
+            <div class="prose">
+              <p class="statement">拍完一天，真正累的往往不是修图，而是打开 Lightroom 之前的那段路。</p>
+              <p>一次拍摄会带回几百到几千个文件。要先安全导出，再从连拍和废片里挑出候选，还要按用途或风格分好。每一步都不难，却重复、耗时、容易漏片。</p>
+              <p><strong>选图喵</strong>只做这段路：导入、初选、复核、导出。它不修图，不删除任何原片，也不替摄影师拍板。它把 AI 放在一个可核查的位置上：模型负责看，插件的规则负责算，最终由人决定。</p>
+              <ul class="read-list">
+                <li><strong>导入</strong>：只扫描和复制，不移动、不重命名、不删除；可选工作文件夹。</li>
+                <li><strong>分组</strong>：先按相似组把连拍归在一起，不调用模型。</li>
+                <li><strong>初选</strong>：三阶九维、五套权重、四道硬门槛，由 Host 校验并计算。</li>
+                <li><strong>导出</strong>：按结论或构图、影调、色彩、光线、题材复制原片，并写入清单。</li>
+              </ul>
+            </div>
+
+            <figure class="shot">
+              <div class="shot-head">
+                <span>DSH / FILTER DESK</span>
+                <span>actual screenshot</span>
+              </div>
+              <div class="shot-body">
+                <img src="assets/xuantumiao-ui.webp" alt="选图喵筛选台（测试4）：本地模型、评价方案与筛选结果" width="2331" height="1798">
+              </div>
+              <figcaption>本机实拍：测试4筛选台（129 张 ARW）。右上角的本地路径已打码。</figcaption>
+            </figure>
+          </div>
+
+          <p class="note"><strong>两个入口，同一套服务。</strong> 在侧栏打开「选图喵」，可以看大图、九维分数和门槛，并逐张留 / 待定 / 弃；在对话里，则可以让 Agent 调用 <code>xuantumiao_scan</code>、<code>xuantumiao_analyze</code>、<code>xuantumiao_decide</code>、<code>xuantumiao_export</code> 等工具。界面和工具都调用 Host 的同一个 service，不各自维护一套逻辑。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="config">
+      <div class="wrap">
+        <header class="chapter-head">
+          <div class="chapter-num" aria-hidden="true">02</div>
+          <div>
+            <p class="chapter-kicker">CONFIGURATION</p>
+            <h2>配置清单</h2>
+            <p class="lead">这份配置刻意保持得很少。我没有为了“看起来用了很多 DSH 能力”而叠加全局提示、技能或 MCP；能完成这件事的，是一个自研插件和一台本机视觉模型。</p>
+          </div>
+        </header>
+
+        <div class="chapter-body">
+          <div class="table-wrap">
+            <table class="config-table">
+              <thead>
+                <tr>
+                  <th scope="col">配置项</th>
+                  <th scope="col">实际采用</th>
+                  <th scope="col">为什么这样选</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>个人指令</td>
+                  <td><strong>0 条全局人设</strong></td>
+                  <td>评价标准写在插件的 rubric 和系统提示词里；换一个会话，权重与门槛仍然一致，不靠“记得我上次怎么选片”。</td>
+                </tr>
+                <tr>
+                  <td>技能</td>
+                  <td><strong>0 个额外技能</strong></td>
+                  <td>流程本身就是侧栏面板和工具，不需要再用一段提示词提醒模型下一步做什么。</td>
+                </tr>
+                <tr>
+                  <td>MCP</td>
+                  <td><strong>0 个</strong></td>
+                  <td>原片扫描与导出只在本机 Host 内完成，模型请求也由 Host 发出；不额外增加网络工具和授权边界。</td>
+                </tr>
+                <tr>
+                  <td>插件</td>
+                  <td><strong>dsh-xuantumiao v0.5.0</strong>（自制）</td>
+                  <td>唯一新增插件：Web 面板、6 个 Agent 工具、后台 service 和持久化都在一个包里。</td>
+                </tr>
+                <tr>
+                  <td>本地模型</td>
+                  <td><strong class="mono">qwen3-vl:8b-instruct-q4_K_M</strong></td>
+                  <td>通过本机 Ollama 提供视觉判断；预览图不出本机，也不需要为了试用填云端密钥。</td>
+                </tr>
+                <tr>
+                  <td>远程接口</td>
+                  <td>OpenAI 兼容 API / 自定义 HTTP 分析器</td>
+                  <td>协议和界面都已实现，可在筛选台切换；但本次没有填真实云端密钥，所以这里只把它记作“支持”，不写成“已用”。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="config-grid">
+            <div class="terminal">
+              <div class="terminal-bar">
+                <span>实际参数 · local</span>
+                <span>settings.json</span>
+              </div>
+              <pre><span class="key">provider</span>   local
+<span class="key">endpoint</span>   http://127.0.0.1:11434/v1
+<span class="key">model</span>      qwen3-vl:8b-instruct-q4_K_M
+<span class="key">preview</span>    1280px JPEG
+<span class="key">batch</span>      1
+<span class="key">context</span>    16384</pre>
+            </div>
+
+            <div class="reason-list">
+              <div class="reason">
+                <h3>规则不靠“记”</h3>
+                <p>五套权重、四道门槛和固定分类都写进 <span class="mono">src/rubric.js</span>。模型只交九维分数、flags 和分类，不能自报结论；结论由 Host 计算。</p>
+              </div>
+              <div class="reason">
+                <h3>隐私边界在 Host</h3>
+                <p>原片、完整路径和 API 密钥都留在本机。发往模型的只有最长边 1280px 的 JPEG 预览和评价所需的元信息。</p>
+              </div>
+              <div class="reason">
+                <h3>今天本地，明天可换</h3>
+                <p>本地 Ollama、云端 OpenAI 兼容接口和自定义分析器共用同一个协议与 service。界面可以切换，流程不变。</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="note">作业说明写的是“个人指令、技能、MCP 服务<strong>或</strong>插件”。这份作品把能力集中在一个可安装、可核验、可卸载的插件里；没有额外的全局配置，也没有把评测规则藏在一段聊天记忆里。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="plugin">
+      <div class="wrap">
+        <header class="chapter-head">
+          <div class="chapter-num" aria-hidden="true">03</div>
+          <div>
+            <p class="chapter-kicker">BUILT PLUGIN</p>
+            <h2>自制插件</h2>
+            <p class="lead"><span class="mono">dsh-xuantumiao</span> 是一个从 Host 到 Web 客户端都能安装的 DSH 插件。它把摄影后期的第一站拆成可验证的步骤，而不是把整件事交给一句“帮我选一下”。</p>
+          </div>
+        </header>
+
+        <div class="chapter-body">
+          <div class="feature-grid">
+            <article class="feature">
+              <span class="index">01 / IMPORT</span>
+              <h3>导入只做复制</h3>
+              <p>扫描 JPG、HEIC、RAW、TIFF 与 MP4/MOV 等素材；复制时保留相对目录。同名不同内容不覆盖，源文件不移动、不删除。</p>
+            </article>
+            <article class="feature">
+              <span class="index">02 / GROUP</span>
+              <h3>先说“像不像一组”</h3>
+              <p>独立「相似分组」步骤：64 位 dHash 加拍摄时间、编号、同帧 RAW/JPEG 关系，不调用模型。组内推荐优先综合分，再看 RAW。</p>
+            </article>
+            <article class="feature">
+              <span class="index">03 / RUBRIC</span>
+              <h3>九维，不是九个夸词</h3>
+              <p>Skill / Craft / Artistry 三层九维；模型返回分数、flags 与固定枚举分类，Host 负责归一化、加权、门槛和最终结论。</p>
+            </article>
+            <article class="feature">
+              <span class="index">04 / REVIEW</span>
+              <h3>留、待定、弃都能改</h3>
+              <p>人工判断覆盖 AI 结论，但 AI 原始记录仍保留。筛选、统计和导出都以人工判断后的结果为准。</p>
+            </article>
+            <article class="feature">
+              <span class="index">05 / EXPORT</span>
+              <h3>按维度复制，留一份账</h3>
+              <p>按精选 / 待定 / 当前筛选 / 全部复制；可按构图、影调、色彩、光线、题材或结论分子文件夹，并写入导出清单。</p>
+            </article>
+            <article class="feature">
+              <span class="index">06 / INTERFACE</span>
+              <h3>面板、工具、模型可换</h3>
+              <p>侧栏面板和 6 个 Agent 工具共享 service；本机 Ollama、OpenAI 兼容 API 与自定义 HTTP 分析器可切换。</p>
+            </article>
+          </div>
+
+          <h3 class="subhead">九维不是九个分数，而是一条筛选流程</h3>
+          <div class="rubric-grid">
+            <div class="rubric-tier">
+              <p class="tier-label">Skill</p>
+              <h3>技术底线</h3>
+              <ul>
+                <li><span>对焦与清晰度</span><span>focus</span></li>
+                <li><span>曝光与动态范围</span><span>exposure</span></li>
+                <li><span>色彩与白平衡</span><span>color</span></li>
+                <li><span>技术瑕疵</span><span>technical</span></li>
+              </ul>
+            </div>
+            <div class="rubric-tier">
+              <p class="tier-label">Craft</p>
+              <h3>视觉表达</h3>
+              <ul>
+                <li><span>构图与取景</span><span>composition</span></li>
+                <li><span>光线与影调</span><span>light</span></li>
+                <li><span>主体与瞬间</span><span>subject</span></li>
+              </ul>
+            </div>
+            <div class="rubric-tier">
+              <p class="tier-label">Artistry</p>
+              <h3>作品价值</h3>
+              <ul>
+                <li><span>叙事与情感</span><span>emotion</span></li>
+                <li><span>原创性与辨识度</span><span>originality</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec">
+              <span class="spec-label">硬门槛 · 任一触发即淘汰</span>
+              <p><code>focus &lt; 4</code>、<code>exposure &lt; 4</code>、<code>eyesClosed</code>、<code>missedFocus</code>。门槛优先于综合分。</p>
+            </div>
+            <div class="spec">
+              <span class="spec-label">最终结论</span>
+              <p>无门槛时：<code>≥ 7.5</code> 精选候选，<code>5.5–7.4</code> 待定，<code>&lt; 5.5</code> 淘汰。所有分值保留一位小数。</p>
+            </div>
+            <div class="spec">
+              <span class="spec-label">谁在算</span>
+              <p>模型只提交 9 个分数、flags 和分类。综合分、门槛与 verdict 都由插件代码计算；模型自报的总分会被忽略。</p>
+            </div>
+          </div>
+
+          <div class="rule-chips" aria-label="五套权重方案">
+            <span class="chip amber">权重方案</span>
+            <span class="chip">通用</span>
+            <span class="chip">人像</span>
+            <span class="chip">风光</span>
+            <span class="chip">活动 / 婚礼</span>
+            <span class="chip">街头 / 纪实</span>
+          </div>
+
+          <h3 class="subhead">Host 负责计算，AI 负责观察</h3>
+          <div class="flow" aria-label="插件架构">
+            <div class="flow-node">
+              <small>CLIENT</small>
+              <strong>Web 侧栏面板</strong>
+              <p>筛选台、评价体系、模型设置。React 组件注册到 DSH 的 sidebar 与 main slot，只使用宿主主题 token。</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node">
+              <small>HOST</small>
+              <strong>/xuantumiao + service</strong>
+              <p>路由鉴权、任务队列、扫描与预览、相似分组、评分校验、导出，以及 6 个 Agent 工具。</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node">
+              <small>ADAPTER</small>
+              <strong>模型与文件系统</strong>
+              <p>本机 Ollama、OpenAI 兼容 API 或自定义 HTTP 分析器；原片和预览缓存只在本机读写。</p>
+            </div>
+          </div>
+          <p class="note">真正决定“精选 / 待定 / 淘汰”的不是模型那份自由文本，而是 <strong>Host 端的确定规则</strong>。模型输出会先被校验；缺字段、分数越界或分类不合法，会重试或报错，不会伪造结果。</p>
+
+          <h3 class="subhead">同一套能力，两个入口</h3>
+          <dl class="tools">
+            <div class="tool"><dt>xuantumiao_scan</dt><dd>扫描素材，可选复制原片，建立场次。</dd></div>
+            <div class="tool"><dt>xuantumiao_analyze</dt><dd>按当前模型和评价方案筛选照片。</dd></div>
+            <div class="tool"><dt>xuantumiao_sessions</dt><dd>查看已有场次及精选 / 待定 / 淘汰统计。</dd></div>
+            <div class="tool"><dt>xuantumiao_list</dt><dd>按结论、综合分等读取照片结果。</dd></div>
+            <div class="tool"><dt>xuantumiao_decide</dt><dd>人工设置留 / 待定 / 弃，或清除人工判断。</dd></div>
+            <div class="tool"><dt>xuantumiao_export</dt><dd>按范围与维度复制原片，生成导出清单。</dd></div>
+          </dl>
+
+          <h3 class="subhead">测试结果</h3>
+          <div class="prose">
+            <p>2026 年 12 月 31 日，用本机 Ollama 的 <span class="mono">qwen3-vl:8b-instruct-q4_K_M</span> 对场次《测试4 最后提交》的 129 张 ARW 原片完成一轮「人像」方案筛选。</p>
+            <ul class="read-list">
+              <li><strong>129 / 129</strong> 张完成九维评价，0 张未评。</li>
+              <li><strong>56 张精选候选、71 张待定、2 张淘汰。</strong></li>
+              <li><strong>30 个相似组，29 条组内推荐。</strong></li>
+              <li><strong>0 次人工改判</strong>；结论由模型评分与插件规则直接得出。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="one-run">
+      <div class="wrap">
+        <header class="chapter-head">
+          <div class="chapter-num" aria-hidden="true">04</div>
+          <div>
+            <p class="chapter-kicker">ONE REAL RUN</p>
+            <h2>一次实际使用</h2>
+            <p class="lead">下面是 2026 年 12 月 31 日真实跑过的一次场次：129 张 ARW 原片，先用插件分组，再用本机 Ollama 模型按“人像”方案筛选。</p>
+          </div>
+        </header>
+
+        <div class="chapter-body">
+          <div class="use-grid">
+            <div class="use-card">
+              <span class="index">INPUT</span>
+              <h3>129 个 ARW</h3>
+              <p>从拍摄源目录直接读取 129 个 ARW 原片；本次没有复制到工作文件夹。源文件没有被移动或删除，0 跳过、0 失败。</p>
+            </div>
+            <div class="use-card">
+              <span class="index">OPERATION</span>
+              <h3>先组，再筛</h3>
+              <p>19:49 完成相似分组，这一步不调用模型；随后用本机 qwen3-vl 完成 129 张的九维评价，方案选择「人像」。</p>
+            </div>
+            <div class="use-card">
+              <span class="index">RESULT</span>
+              <h3>56 / 71 / 2</h3>
+              <p>56 张精选候选、71 张待定、2 张淘汰、0 张未评；得到 30 个相似组和 29 条组内推荐。本次没有人工改判。</p>
+            </div>
+          </div>
+
+          <div class="dist" role="img" aria-label="129 张结果分布：56 张精选候选，71 张待定，2 张淘汰">
+            <div class="dist-bar">
+              <span style="width:43.4%"></span>
+              <span style="width:55.0%"></span>
+              <span style="width:1.6%"></span>
+            </div>
+            <ul class="dist-legend" aria-hidden="true">
+              <li><i class="pick"></i>56 精选候选</li>
+              <li><i class="maybe"></i>71 待定</li>
+              <li><i class="reject"></i>2 淘汰</li>
+            </ul>
+          </div>
+
+          <div class="score-pair">
+            <article class="score-card is-pick">
+              <div class="score-topline">
+                <span class="score-id">场次照片 p0117</span>
+                <span class="tag pick">精选候选</span>
+              </div>
+              <p class="score-number">8.4</p>
+              <p class="score-caption">综合分 · 人像方案</p>
+              <p class="score-gate safe">0 个门槛触发</p>
+              <dl class="mini-scores">
+                <div><dt>对焦</dt><dd>9</dd></div>
+                <div><dt>曝光</dt><dd>8</dd></div>
+                <div><dt>色彩</dt><dd>8</dd></div>
+                <div><dt>技术</dt><dd>9</dd></div>
+                <div><dt>构图</dt><dd>8</dd></div>
+                <div><dt>光线</dt><dd>9</dd></div>
+                <div><dt>主体</dt><dd>8</dd></div>
+                <div><dt>情感</dt><dd>8</dd></div>
+                <div><dt>原创</dt><dd>9</dd></div>
+              </dl>
+              <p class="model-quote">一张构图精良、光影自然、充满生命力的植物特写，值得进入后期。</p>
+            </article>
+
+            <article class="score-card is-reject">
+              <div class="score-topline">
+                <span class="score-id">场次照片 p0017</span>
+                <span class="tag reject">淘汰</span>
+              </div>
+              <p class="score-number">6.0</p>
+              <p class="score-caption">综合分 · 人像方案</p>
+              <p class="score-gate">门槛触发：<strong>missedFocus</strong></p>
+              <dl class="mini-scores">
+                <div><dt>对焦</dt><dd>4</dd></div>
+                <div><dt>曝光</dt><dd>6.5</dd></div>
+                <div><dt>色彩</dt><dd>7</dd></div>
+                <div><dt>技术</dt><dd>6</dd></div>
+                <div><dt>构图</dt><dd>7</dd></div>
+                <div><dt>光线</dt><dd>7</dd></div>
+                <div><dt>主体</dt><dd>6</dd></div>
+                <div><dt>情感</dt><dd>6</dd></div>
+                <div><dt>原创</dt><dd>5</dd></div>
+              </dl>
+              <p class="model-quote">因主体脱焦与动态模糊导致技术硬伤，淘汰。</p>
+            </article>
+          </div>
+
+          <div class="insight">
+            <p class="small-label">THIS IS WHY THE PLUGIN COMPUTES THE VERDICT</p>
+            <p>p0017 的综合分 6.0 本来落在待定区间，但主体脱焦标志为真，插件按 <span class="mono">missedFocus</span> 门槛直接判为淘汰；p0016 只有 5.4，则是被分数阈值淘汰。一个由门槛、一个由分数，这是两条不同的淘汰路径；如果是有意的慢门或特殊表达，人工仍可把它改成“留”或“待定”。</p>
+          </div>
+
+          <p class="source-note">数据来源：本机的选图喵场次《测试4 最后提交》（2026.12.31），129 个 ARW；相似分组 30 组 / 29 条推荐，筛选结果 56 精选 / 71 待定 / 2 淘汰。截图右上角的本地路径已打码；分数卡与分布条是根据场次数据在网页中排版的。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="reflection">
+      <div class="wrap">
+        <header class="chapter-head">
+          <div class="chapter-num" aria-hidden="true">05</div>
+          <div>
+            <p class="chapter-kicker">REFLECTION</p>
+            <h2>使用体会</h2>
+            <p class="lead">这次作业里，我最先想清楚的不是“怎么让模型更聪明”，而是“哪些判断可以让模型做，哪些结论必须由代码和人负责”。</p>
+          </div>
+        </header>
+
+        <div class="chapter-body">
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">维度</th>
+                  <th scope="col">定制前</th>
+                  <th scope="col">定制后</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>入口</td>
+                  <td>打开文件夹、逐张预览，再记下编号。</td>
+                  <td>DSH 侧栏一个面板，或对话里让 Agent 调用 6 个工具。</td>
+                </tr>
+                <tr>
+                  <td>初选</td>
+                  <td>靠眼睛扫缩略图，标准随疲劳程度波动。</td>
+                  <td>同一套九维、权重和门槛；分数和门槛都能在面板里复查。</td>
+                </tr>
+                <tr>
+                  <td>控制</td>
+                  <td>AI 工具通常只给“留下 / 不要”，理由不可见。</td>
+                  <td>模型只做观察，插件算结论；人工可以覆盖并保留 AI 原始结果。</td>
+                </tr>
+                <tr>
+                  <td>隐私</td>
+                  <td>如果不放心把原片交给云端，就只能手动做。</td>
+                  <td>本机模型 + 1280px 预览；原片、完整路径和密钥留在 Host。</td>
+                </tr>
+                <tr>
+                  <td>交付</td>
+                  <td>手动建文件夹、复制，容易漏掉或重复。</td>
+                  <td>按范围与维度分组复制，附导出清单；重复导出自动跳过。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="reflection-copy" style="margin-top: 36px;">
+            <p>第一，真正难的从来不是“调用一次视觉模型”。图像接口接通只花了很小一部分时间；更难的是把模型输出的自由文本，约束成可以校验的分数、flags 和分类，再让确定性的代码决定综合分与最终结论。模型可以给出观察，但不应该拥有最终裁判权。</p>
+            <p>第二，“原片只读”不是一句宣传语，而是落到每个文件操作的边界：只复制，不移动；同名不同内容不覆盖；删除场次只删记录与预览缓存。设计里反复出现的是一个不浪漫的问题：如果用户在疲劳时点错了，哪一步能保证照片还在？</p>
+            <p>第三，可解释比更自动重要。这个作业让我意识到，一个好的个人工具不一定要帮人做更多决定；它也可以把决定之前的信息摆清楚。p0017 那张综合分 6.0、本应进入待定却被 missedFocus 门槛淘汰的照片，就是这种设计的价值：先让规则一致地工作，再让人决定要不要破例。</p>
+          </div>
+
+          <h3 class="subhead">现在的局限</h3>
+          <ol class="limit-list">
+            <li><strong>本机模型的速度是真实成本。</strong> 129 张用 qwen3-vl 8B 在本机跑了约 50 分钟。云端会更快，但会把预览交给第三方，并带来调用费用。</li>
+            <li><strong>评分不是审美标准答案。</strong> 这次 129 张里有 56 张精选、71 张待定，模型判断仍然偏宽；p0017 综合分 6.0 被 missedFocus 门槛淘汰，p0016 5.4 则被分数阈值淘汰。两者都说明人工复核不能省。</li>
+            <li><strong>闭眼与对焦判断依赖通用视觉模型。</strong> 没有专用的人脸关键点、眼睛闭合或焦点检测模型。对远景、侧脸、遮挡，或“有意的闭眼”可能保守或误判。</li>
+            <li><strong>只看 1280px JPEG 预览。</strong> 极限微距、深阴影中的细节，以及画面里很小的瑕疵可能看不清。视频不参与九维评分，只支持人工留弃与导出。</li>
+            <li><strong>相似分组是保守的元数据 + dHash 近似。</strong> 不做语义级去重，也不做人脸识别；构图中等变化较大的连拍可能漏组。目前没有“只导出组内推荐”的预设。</li>
+            <li><strong>平台与接口仍有空白。</strong> 插件面向 macOS，RAW/HEIC 预览依赖 ImageIO；ARW 已实测，CR3/NEF 等其他 RAW 尚无样本。云端和自定义分析器只用本机 mock 验证过，没有用真实付费密钥跑过。</li>
+            <li><strong>规则和界面还可继续打磨。</strong> 五套权重目前不能可视化自定义；界面已在 DSH 中注册，筛选台的响应式布局、键盘流程与部分浏览器交互仍值得继续做真实页面复核。</li>
+          </ol>
+
+          <div class="final-quote">
+            <p>AI 负责看，插件负责算，摄影师负责拍板。</p>
+            <span>— 选图喵的设计原则</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <div>
+          <p class="footer-title">选图喵 Xuantumiao</p>
+          <p class="footer-meta">AI Introduction（人工智能概论） · 我的 DeepSeek Harness<br>朱思宇 · 本科生 · 2026.12.31</p>
+        </div>
+        <p class="footer-note">本页使用经过打码的界面截图与聚合结果；不提供原始文件、绝对路径、API 密钥、账号信息或私人对话。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
