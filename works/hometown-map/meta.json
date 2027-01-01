@@ -1,0 +1,21 @@
+{
+  "assignment": "creative",
+  "title": "家乡地图",
+  "members": [
+    {"name": "林如芸", "role": "产品宣传网页设计、PPT制作，页面样式美化与排版"},
+    {"name": "陈冠宏", "role": "梳理汇报文稿与逻辑，准备功能演示流程，负责课堂展示与讲解"},
+    {"name": "许悦", "role": "负责后端代码架构与交互设计，完成功能开发、性能优化与体验迭代"},
+    {"name": "叶天", "role": "负责创意提出和大方向的固定，以及后端设计初稿和前端整体页面规划"}
+  ],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/linruyun-20070902/hometown-map",
+  "date": "2026-12-30",
+  "summary": "在地图上探索家乡美食、风景与故事，六省三维场景与云端留言实时共享。",
+  "tags": ["中国地图", "三维场景", "云端共享", "家乡文化"],
+  "links": [
+    {"label": "在线演示", "url": "https://hometown-map.app.workbuddy.host/?sharecode=HBY6YTRS7U"},
+    {"label": "产品宣传页", "url": "https://hometown-map-intro.app.workbuddy.host/?sharecode=TKVN7HQJOR"}
+  ],
+  "consent": true
+}
