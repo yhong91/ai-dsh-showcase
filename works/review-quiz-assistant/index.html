@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFF7E6" />
+  <meta name="description" content="知识点复习助手：把讲义变试题，把看过变会做。上传 PPT、PDF、Word、TXT 或粘贴笔记，自动拆知识点、生成练习、收录错题并归档报告。" />
+  <title>知识点复习助手｜把讲义变试题，把看过变会做</title>
+  <style>
+    :root {
+      --cream: #FFF7E6;
+      --cream-2: #FFEDCF;
+      --mint: #DFF6E8;
+      --mint-2: #B9EBD3;
+      --sky: #8ED8F8;
+      --sky-2: #62C4F1;
+      --coral: #FF7A9C;
+      --coral-2: #FF5F86;
+      --orange: #FF9F5A;
+      --yellow: #FFE27A;
+      --ink: #3A2E4A;
+      --ink-soft: #6B6177;
+      --white: #FFFDF9;
+      --line: rgba(58, 46, 74, 0.12);
+      --radius-xl: 40px;
+      --radius-lg: 30px;
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      --round: "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(255, 226, 122, 0.62), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(142, 216, 248, 0.45), transparent 26%),
+        radial-gradient(circle at 82% 88%, rgba(255, 154, 182, 0.3), transparent 28%),
+        linear-gradient(180deg, var(--cream) 0%, #F3FBF4 52%, #FFF3E5 100%);
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    svg { display: block; max-width: 100%; }
+
+    ::selection { background: var(--yellow); color: var(--ink); }
+
+    :focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+
+    .blob {
+      position: fixed;
+      z-index: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      opacity: 0.68;
+    }
+
+    .blob-one { width: 260px; height: 260px; left: -90px; top: 24%; background: rgba(255, 159, 90, 0.28); animation: floaty 11s ease-in-out infinite; }
+    .blob-two { width: 320px; height: 320px; right: -120px; top: 46%; background: rgba(142, 216, 248, 0.3); animation: floaty 14s ease-in-out infinite reverse; }
+    .blob-three { width: 220px; height: 220px; left: 46%; bottom: -100px; background: rgba(255, 122, 156, 0.22); animation: floaty 12s ease-in-out infinite; }
+
+    @keyframes floaty {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -24px, 0) scale(1.08); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 253, 249, 0.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 2px dashed rgba(58, 46, 74, 0.1);
+    }
+
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-mark { position: relative; width: 34px; height: 34px; flex: none; }
+    .brand-mark span { position: absolute; border-radius: 10px; border: 2px solid var(--ink); }
+    .brand-mark span:nth-child(1) { width: 22px; height: 22px; left: 0; top: 8px; background: var(--orange); transform: rotate(-9deg); }
+    .brand-mark span:nth-child(2) { width: 22px; height: 22px; right: 0; top: 2px; background: var(--sky); transform: rotate(8deg); }
+    .brand-mark span:nth-child(3) { width: 14px; height: 14px; right: 3px; bottom: 0; background: var(--coral); transform: rotate(-5deg); }
+
+    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+    .nav-links a { transition: color 0.2s ease, transform 0.2s ease; display: inline-block; }
+    .nav-links a:hover { color: var(--coral-2); transform: translateY(-2px); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--round);
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform 0.42s var(--bounce), box-shadow 0.3s ease, background 0.2s ease;
+    }
+
+    .btn-candy {
+      min-height: 58px;
+      padding: 0 30px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 16px;
+      border: 3px solid var(--white);
+      background: linear-gradient(135deg, var(--coral-2), var(--orange));
+      box-shadow: 0 10px 0 #D85172, 0 20px 36px rgba(255, 95, 134, 0.3);
+    }
+
+    .btn-candy:hover { transform: translateY(-5px) scale(1.045); box-shadow: 0 15px 0 #D85172, 0 26px 46px rgba(255, 95, 134, 0.34); }
+    .btn-candy:active { transform: translateY(5px) scale(0.98); box-shadow: 0 4px 0 #D85172, 0 10px 22px rgba(255, 95, 134, 0.24); }
+
+    .btn-soft {
+      min-height: 56px;
+      padding: 0 26px;
+      border-radius: 999px;
+      color: var(--ink);
+      font-size: 15px;
+      background: var(--white);
+      border: 2px solid var(--sky-2);
+      box-shadow: 0 8px 0 rgba(98, 196, 241, 0.4);
+    }
+
+    .btn-soft:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 12px 0 rgba(98, 196, 241, 0.4); }
+    .btn-soft:active { transform: translateY(3px) scale(0.98); box-shadow: 0 4px 0 rgba(98, 196, 241, 0.4); }
+    .btn-small { min-height: 46px; padding: 0 22px; font-size: 14px; }
+
+    .hero { position: relative; padding: 110px 0 82px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5.8fr) minmax(0, 6.2fr);
+      gap: 50px;
+      align-items: center;
+    }
+
+    .sticker-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.3;
+      box-shadow: 0 6px 0 rgba(58, 46, 74, 0.9);
+      transition: transform 0.4s var(--bounce), box-shadow 0.3s ease;
+    }
+
+    .sticker:hover { transform: rotate(0deg) translateY(-4px) scale(1.05); box-shadow: 0 10px 0 rgba(58, 46, 74, 0.9); }
+    .sticker.coral { background: #FFE3EB; border-color: var(--coral-2); box-shadow: 0 6px 0 var(--coral-2); color: #B93A5C; transform: rotate(-2deg); }
+    .sticker.sky { background: #E1F5FF; border-color: var(--sky-2); box-shadow: 0 6px 0 var(--sky-2); color: #26749B; transform: rotate(1.5deg); }
+    .sticker.mint { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 6px 0 #58BE8A; color: #287A53; transform: rotate(-1deg); }
+    .sticker.yellow { background: #FFF1B8; border-color: #E8B92F; box-shadow: 0 6px 0 #E8B92F; color: #8A6412; transform: rotate(2deg); }
+
+    .pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1.5px solid rgba(58, 46, 74, 0.16);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+
+    .pill-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sky-2); }
+    h1, h2, h3, h4, p { margin-top: 0; }
+
+    h1 {
+      margin: 22px 0 20px;
+      font-size: clamp(44px, 5.2vw, 66px);
+      line-height: 1.08;
+      letter-spacing: -0.05em;
+      font-weight: 900;
+    }
+
+    .headline-line { white-space: nowrap; }
+
+    .marker { position: relative; color: var(--coral-2); white-space: nowrap; }
+    .marker::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 4px;
+      height: 16px;
+      background: rgba(255, 226, 122, 0.75);
+      border-radius: 999px;
+      z-index: -1;
+      transform: rotate(-1deg);
+    }
+
+    .hero-lead { max-width: 570px; color: var(--ink-soft); font-size: 18px; margin-bottom: 30px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .microcopy { font-size: 12px; font-weight: 650; color: rgba(58, 46, 74, 0.55); }
+    .hero-visual { position: relative; padding-top: 78px; }
+
+    .mascot {
+      position: absolute;
+      z-index: 5;
+      left: -6px;
+      top: -58px;
+      width: 196px;
+      animation: mascotFloat 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 20px 18px rgba(58, 46, 74, 0.18));
+    }
+
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    .mascot-bubble {
+      position: absolute;
+      z-index: 6;
+      left: 156px;
+      top: 18px;
+      max-width: 190px;
+      padding: 12px 16px;
+      border-radius: 20px 20px 20px 6px;
+      background: var(--white);
+      border: 2px solid var(--orange);
+      box-shadow: 0 10px 24px rgba(255, 159, 90, 0.22);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+      transform: rotate(2deg);
+    }
+
+    .preview-card {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 30px 70px rgba(98, 196, 241, 0.22), inset 0 0 0 6px rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(16px);
+      transform: rotate(-2deg);
+      transition: transform 0.6s var(--bounce), box-shadow 0.4s ease;
+      overflow: hidden;
+    }
+
+    .hero-visual:hover .preview-card {
+      transform: rotate(0deg) scale(1.02);
+      box-shadow: 0 38px 84px rgba(98, 196, 241, 0.27), inset 0 0 0 6px rgba(255, 255, 255, 0.55);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-family: var(--round);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+    }
+
+    .preview-dots { display: flex; gap: 7px; }
+    .preview-dots span { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); }
+    .preview-dots span:nth-child(1) { background: var(--coral); }
+    .preview-dots span:nth-child(2) { background: var(--yellow); }
+    .preview-dots span:nth-child(3) { background: var(--sky); }
+
+    .preview-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 2px dashed rgba(58, 46, 74, 0.1);
+    }
+
+    .preview-row:last-child { border-bottom: 0; }
+
+    .preview-index {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 13px;
+      transform: rotate(-4deg);
+    }
+
+    .preview-title { font-weight: 900; margin-bottom: 4px; }
+    .preview-text { font-size: 14px; color: var(--ink-soft); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #E4F8EC;
+      border: 1.5px solid #58BE8A;
+      color: #287A53;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .quiz-box { margin-top: 12px; padding: 14px; border-radius: 20px; background: #F7FBFF; border: 2px solid rgba(98, 196, 241, 0.32); }
+    .quiz-question { font-weight: 850; margin-bottom: 10px; }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .quiz-option {
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 2px solid rgba(58, 46, 74, 0.12);
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink-soft);
+      transition: transform 0.35s var(--bounce), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .quiz-option:hover { transform: scale(1.04) rotate(-1deg); }
+    .quiz-option.correct { background: #E4F8EC; border-color: #58BE8A; color: #287A53; box-shadow: 0 6px 0 rgba(88, 190, 138, 0.3); }
+
+    .float-note {
+      position: absolute;
+      right: -22px;
+      bottom: 26px;
+      z-index: 8;
+      padding: 16px 20px;
+      border-radius: 26px;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink);
+      transform: rotate(4deg);
+    }
+
+    .float-note strong { display: block; font-family: var(--round); font-size: 28px; line-height: 1; }
+    .float-note span { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; }
+    .float-note em {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #fff;
+      font-style: normal;
+      font-size: 11px;
+      transform: rotate(-3deg);
+    }
+
+    .ticker {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      padding: 14px 0;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.55);
+      border-top: 2px dashed rgba(58, 46, 74, 0.12);
+      border-bottom: 2px dashed rgba(58, 46, 74, 0.12);
+    }
+
+    .ticker-track { display: flex; gap: 14px; width: max-content; animation: tickerMove 26s linear infinite; }
+    .ticker-track span {
+      flex: none;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 850;
+      box-shadow: 0 5px 0 rgba(58, 46, 74, 0.9);
+    }
+
+    .ticker-track span:nth-child(3n+1) { background: #FFE3EB; border-color: var(--coral-2); box-shadow: 0 5px 0 var(--coral-2); }
+    .ticker-track span:nth-child(3n+2) { background: #E1F5FF; border-color: var(--sky-2); box-shadow: 0 5px 0 var(--sky-2); }
+    .ticker-track span:nth-child(3n+3) { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 5px 0 #58BE8A; }
+
+    @keyframes tickerMove { to { transform: translateX(-50%); } }
+
+    .section { position: relative; z-index: 1; padding: 108px 0; }
+    .section-head { max-width: 760px; margin-bottom: 44px; }
+
+    .section-head h2, .final-card h2 {
+      margin: 18px 0 16px;
+      font-size: clamp(34px, 4.2vw, 54px);
+      line-height: 1.16;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+    }
+
+    .section-head p { max-width: 650px; color: var(--ink-soft); font-size: 17px; margin-bottom: 0; }
+
+    .fun-card {
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 12px 0 var(--ink);
+      transition: transform 0.45s var(--bounce), box-shadow 0.3s ease;
+    }
+
+    .fun-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 18px 0 var(--ink); }
+    .card-coral { background: #FFF0F4; box-shadow: 0 12px 0 var(--coral-2); border-color: var(--coral-2); }
+    .card-coral:hover { box-shadow: 0 18px 0 var(--coral-2); }
+    .card-mint { background: #EEFBF3; box-shadow: 0 12px 0 #58BE8A; border-color: #58BE8A; }
+    .card-mint:hover { box-shadow: 0 18px 0 #58BE8A; }
+    .card-sky { background: #EAF8FF; box-shadow: 0 12px 0 var(--sky-2); border-color: var(--sky-2); }
+    .card-sky:hover { box-shadow: 0 18px 0 var(--sky-2); }
+    .card-yellow { background: #FFF6D8; box-shadow: 0 12px 0 #E8B92F; border-color: #E8B92F; }
+    .card-yellow:hover { box-shadow: 0 18px 0 #E8B92F; }
+
+    .card-badge {
+      display: inline-flex;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid currentColor;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      margin-bottom: 18px;
+    }
+
+    .fun-card h3 { font-size: 24px; margin-bottom: 20px; letter-spacing: -0.02em; }
+    .fun-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 13px; }
+
+    .fun-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; font-weight: 650; }
+
+    .fun-list li::before {
+      content: "";
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: grid;
+      place-items: center;
+      font-family: var(--round);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .card-coral .fun-list li::before { content: "×"; color: var(--coral-2); }
+    .card-mint .fun-list li::before { content: ""; border-color: #58BE8A; position: relative; }
+    .card-mint .fun-list li { position: relative; }
+    .card-mint .fun-list li::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #58BE8A;
+      border-bottom: 2px solid #58BE8A;
+      transform: rotate(-45deg);
+    }
+
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .step-card {
+      position: relative;
+      min-height: 230px;
+      padding: 26px 22px;
+      border-radius: var(--radius-lg);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink);
+      transition: transform 0.45s var(--bounce), box-shadow 0.3s ease;
+    }
+
+    .step-card:hover { transform: translateY(-8px) rotate(-1deg) scale(1.03); box-shadow: 0 17px 0 var(--ink); }
+    .step-card:nth-child(1) { background: #FFF0F4; box-shadow: 0 10px 0 var(--coral-2); }
+    .step-card:nth-child(2) { background: #E1F5FF; box-shadow: 0 10px 0 var(--sky-2); }
+    .step-card:nth-child(3) { background: #E4F8EC; box-shadow: 0 10px 0 #58BE8A; }
+    .step-card:nth-child(4) { background: #FFF6D8; box-shadow: 0 10px 0 #E8B92F; }
+    .step-card:nth-child(1):hover { box-shadow: 0 17px 0 var(--coral-2); }
+    .step-card:nth-child(2):hover { box-shadow: 0 17px 0 var(--sky-2); }
+    .step-card:nth-child(3):hover { box-shadow: 0 17px 0 #58BE8A; }
+    .step-card:nth-child(4):hover { box-shadow: 0 17px 0 #E8B92F; }
+
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 18px;
+      margin-bottom: 20px;
+      transform: rotate(-5deg);
+    }
+
+    .step-card h3 { font-size: 19px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--ink-soft); margin-bottom: 0; }
+    .feature-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .feature-card { grid-column: span 6; min-height: 264px; }
+    .feature-card.wide { grid-column: span 7; }
+    .feature-card.narrow { grid-column: span 5; }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      margin-bottom: 18px;
+      transition: transform 0.45s var(--bounce);
+    }
+
+    .feature-icon svg { width: 26px; height: 26px; }
+    .fun-card:hover .feature-icon { transform: rotate(-8deg) scale(1.12); }
+
+    .feature-proof {
+      display: inline-flex;
+      margin-top: 22px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid currentColor;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .demo-section {
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255, 226, 122, 0.55), transparent 30%),
+        radial-gradient(circle at 88% 86%, rgba(255, 122, 156, 0.25), transparent 32%),
+        linear-gradient(180deg, #E9F8FF, #FFF7E6);
+      border-top: 3px dashed rgba(58, 46, 74, 0.12);
+      border-bottom: 3px dashed rgba(58, 46, 74, 0.12);
+    }
+
+    .demo-tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+
+    .demo-tab {
+      padding: 11px 19px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--ink);
+      transition: transform 0.42s var(--bounce), box-shadow 0.3s ease, background 0.2s ease;
+    }
+
+    .demo-tab:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 10px 0 var(--ink); }
+    .demo-tab[aria-selected="true"] { background: var(--coral); border-color: var(--coral-2); color: #fff; box-shadow: 0 6px 0 var(--coral-2); }
+    .demo-tab[aria-selected="true"]:hover { box-shadow: 0 10px 0 var(--coral-2); }
+
+    .demo-panel {
+      display: none;
+      padding: 28px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.82);
+      border: 3px solid var(--white);
+      box-shadow: 0 24px 60px rgba(98, 196, 241, 0.2);
+      backdrop-filter: blur(14px);
+    }
+
+    .demo-panel.active { display: block; }
+    .demo-shot { margin: 0; }
+    .demo-shot img { display: block; width: 100%; height: auto; border-radius: 18px; border: 3px solid var(--white); box-shadow: 0 14px 30px rgba(58, 46, 74, 0.12); background: #fff; }
+    .demo-shot figcaption { margin: 12px 4px 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: center; }
+    .demo-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .demo-shots { grid-template-columns: 1fr; } }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .compare-col { position: relative; padding: 26px; border-radius: 28px; min-height: 360px; }
+    .notebook { background: #FFF8E2; border: 2.5px dashed #E8B92F; }
+
+    .notebook::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -12px;
+      width: 96px;
+      height: 24px;
+      transform: translateX(-50%) rotate(-2deg);
+      background: rgba(255, 122, 156, 0.55);
+      border-radius: 6px;
+    }
+
+    .game-card { background: #F1FAFF; border: 2.5px solid var(--sky-2); box-shadow: 0 12px 0 rgba(98, 196, 241, 0.28); }
+
+    .compare-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--round);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .slot-chip { padding: 4px 9px; border-radius: 999px; border: 1.5px solid currentColor; font-size: 10px; opacity: 0.65; font-weight: 700; }
+    .lecture-text { font-size: 15px; line-height: 1.95; color: var(--ink); }
+    .lecture-text mark { background: var(--yellow); color: var(--ink); padding: 2px 5px; border-radius: 7px; }
+    .question-card { padding: 18px; border-radius: 22px; background: var(--white); border: 2px solid rgba(58, 46, 74, 0.1); }
+    .question-meta { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; font-size: 11px; font-weight: 800; color: var(--ink-soft); margin-bottom: 12px; }
+    .question-meta b { padding: 4px 9px; border-radius: 999px; background: var(--coral); color: #fff; }
+    .question-title { font-size: 16px; font-weight: 850; margin-bottom: 14px; }
+    .option-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: var(--white);
+      border: 2px solid rgba(58, 46, 74, 0.12);
+      font-size: 14px;
+      font-weight: 750;
+      transition: transform 0.35s var(--bounce);
+    }
+
+    .option-item:hover { transform: scale(1.03) rotate(-1deg); }
+    .option-item.correct { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 6px 0 rgba(88, 190, 138, 0.28); }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      font-family: var(--round);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .demo-footnote { margin-top: 16px; font-size: 12px; color: var(--ink-soft); }
+    .point-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .point-card { padding: 18px; border-radius: 22px; background: var(--white); border: 2px solid rgba(58, 46, 74, 0.1); }
+    .point-card h4 { font-size: 15px; margin-bottom: 6px; }
+    .point-card p { font-size: 12px; color: var(--ink-soft); margin: 0; }
+    .point-card.accent { background: #FFF6D8; border-color: #E8B92F; }
+    .report-grid { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; }
+
+    .report-ring {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      margin: auto;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--coral) 0 72%, #E4F8EC 72% 100%);
+      position: relative;
+    }
+
+    .report-ring::before { content: ""; width: 148px; height: 148px; border-radius: 50%; background: var(--white); }
+    .report-ring span { position: absolute; font-family: var(--round); font-size: 38px; font-weight: 900; color: var(--coral-2); }
+    .report-metrics { display: grid; gap: 16px; }
+    .metric-row { display: grid; grid-template-columns: 100px 1fr 44px; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; }
+    .metric-bar { height: 12px; border-radius: 999px; background: #F1E7EB; overflow: hidden; }
+    .metric-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--coral), var(--orange)); }
+    .metric-value { font-family: var(--round); color: var(--coral-2); text-align: right; }
+
+    .trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 66px; }
+    .trust-card { padding: 24px; border-radius: 26px; border: 2.5px solid var(--ink); box-shadow: 0 9px 0 var(--ink); transition: transform 0.42s var(--bounce), box-shadow 0.3s ease; }
+    .trust-card:hover { transform: translateY(-7px) rotate(1deg) scale(1.03); box-shadow: 0 15px 0 var(--ink); }
+    .trust-card:nth-child(1) { background: #FFF0F4; box-shadow: 0 9px 0 var(--coral-2); }
+    .trust-card:nth-child(2) { background: #E1F5FF; box-shadow: 0 9px 0 var(--sky-2); }
+    .trust-card:nth-child(3) { background: #E4F8EC; box-shadow: 0 9px 0 #58BE8A; }
+    .trust-card:nth-child(4) { background: #FFF6D8; box-shadow: 0 9px 0 #E8B92F; }
+    .trust-card svg { width: 28px; height: 28px; margin-bottom: 16px; }
+    .trust-card h3 { font-size: 16px; margin-bottom: 5px; }
+    .trust-card p { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+    .faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; }
+    .faq-wrap h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.16; letter-spacing: -0.04em; margin: 16px 0; }
+    .faq-wrap p { color: var(--ink-soft); }
+    .faq-list { display: grid; gap: 12px; }
+    details { border-radius: 22px; background: var(--white); border: 2px solid rgba(58, 46, 74, 0.1); padding: 0 20px; }
+    summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-weight: 850; font-size: 15px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #FFF0F4; color: var(--coral-2); font-family: var(--round); font-size: 19px; font-weight: 900; transition: transform 0.3s var(--bounce); }
+    details[open] summary::after { transform: rotate(45deg); background: #E4F8EC; color: #287A53; }
+    details p { margin: 0 0 18px; color: var(--ink-soft); font-size: 14px; }
+
+    .final-section { padding: 40px 0 100px; position: relative; z-index: 1; }
+
+    .final-card {
+      position: relative;
+      overflow: hidden;
+      padding: 70px;
+      border-radius: 48px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 16px 0 var(--ink);
+      background: linear-gradient(135deg, #FFF1B8 0%, #FFD8C2 48%, #CFF0FF 100%);
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 46px;
+      align-items: center;
+    }
+
+    .final-card::before { content: ""; position: absolute; width: 260px; height: 260px; right: -70px; top: -100px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+    .final-card h2 { margin: 16px 0 14px; }
+    .final-card p { color: var(--ink-soft); font-size: 17px; max-width: 560px; margin-bottom: 0; }
+    .final-side { position: relative; z-index: 2; display: grid; gap: 12px; justify-items: start; }
+    .cta-hint { padding: 6px 13px; border-radius: 999px; background: var(--white); border: 2px solid var(--coral-2); color: var(--coral-2); font-size: 12px; font-weight: 900; transform: rotate(-2deg); }
+
+    .site-footer { position: relative; z-index: 1; padding: 34px 0 52px; }
+
+    .footer-card {
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+      padding: 28px 30px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 241, 184, 0.72));
+      border: 2.5px dashed rgba(58, 46, 74, 0.18);
+      box-shadow: 0 16px 38px rgba(255, 122, 156, 0.14);
+      text-align: center;
+    }
+
+    .footer-members {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+    }
+
+    .footer-label {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid rgba(58, 46, 74, 0.16);
+      color: var(--ink-soft);
+      font-weight: 800;
+    }
+
+    .member-tag {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .member-tag:nth-of-type(2) { background: #FFE3EB; border-color: var(--coral-2); box-shadow: 0 5px 0 var(--coral-2); color: #B93A5C; transform: rotate(-2deg); }
+    .member-tag:nth-of-type(4) { background: #E1F5FF; border-color: var(--sky-2); box-shadow: 0 5px 0 var(--sky-2); color: #26749B; transform: rotate(1.5deg); }
+    .member-tag:nth-of-type(6) { background: #E4F8EC; border-color: #58BE8A; box-shadow: 0 5px 0 #58BE8A; color: #287A53; transform: rotate(-1deg); }
+    .member-sep { color: rgba(58, 46, 74, 0.35); font-weight: 900; }
+
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFF1B8, #FFD8C2);
+      border: 2px solid var(--coral-2);
+      color: var(--ink);
+      font-family: var(--round);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 5px 0 var(--coral-2), 0 0 0 4px rgba(255, 226, 122, 0.32), 0 0 18px rgba(255, 122, 156, 0.4);
+      animation: creatorGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes creatorGlow {
+      0%, 100% { box-shadow: 0 5px 0 var(--coral-2), 0 0 0 4px rgba(255, 226, 122, 0.32), 0 0 18px rgba(255, 122, 156, 0.4); }
+      50% { box-shadow: 0 5px 0 var(--coral-2), 0 0 0 7px rgba(255, 226, 122, 0.16), 0 0 26px rgba(255, 122, 156, 0.52); }
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .footer-bottom a { font-weight: 900; color: var(--coral-2); }
+
+    .reveal { opacity: 0; transform: translateY(24px) scale(0.98); transition: opacity 0.65s ease, transform 0.8s var(--bounce); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 60px; }
+      .hero-visual { max-width: 720px; width: 100%; margin-inline: auto; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .trust-grid { grid-template-columns: 1fr 1fr; }
+      .faq-wrap { grid-template-columns: 1fr; gap: 32px; }
+      .final-card { grid-template-columns: 1fr; align-items: start; }
+    }
+
+    @media (max-width: 780px) {
+      .container { width: min(100% - 32px, 1180px); }
+      .nav-links { display: none; }
+      .nav { min-height: 66px; }
+      .hero { padding: 72px 0 60px; }
+      h1 { font-size: clamp(40px, 11.5vw, 58px); }
+      .hero-lead { font-size: 16px; }
+      .mascot { width: 142px; left: -4px; top: -44px; }
+      .mascot-bubble { left: 112px; top: 0; max-width: 150px; font-size: 11px; padding: 9px 12px; }
+      .preview-card { padding: 18px; border-radius: 28px; }
+      .preview-row { grid-template-columns: 1fr; gap: 8px; }
+      .quiz-options, .option-list { grid-template-columns: 1fr; }
+      .float-note { position: static; margin-top: 18px; transform: rotate(2deg); }
+      .section { padding: 76px 0; }
+      .problem-grid, .compare-grid, .report-grid { grid-template-columns: 1fr; }
+      .feature-card.wide, .feature-card.narrow { grid-column: span 12; }
+      .point-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: 84px 1fr 40px; }
+      .final-card { padding: 40px 26px; border-radius: 34px; }
+      .footer-card { padding: 22px 18px; border-radius: 28px; gap: 14px; }
+      .footer-members { gap: 8px; font-size: 14px; }
+      .creator-badge { font-size: 10px; padding: 7px 12px; }
+      .footer-bottom { font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-one" aria-hidden="true"></div>
+  <div class="blob blob-two" aria-hidden="true"></div>
+  <div class="blob blob-three" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="知识点复习助手首页">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>知识点复习助手</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#problem">为什么需要</a>
+        <a href="#features">核心功能</a>
+        <a href="#demo">效果演示</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a class="btn btn-candy btn-small" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">免费体验</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="sticker-row">
+            <span class="sticker coral">拒绝“马冬梅定律”</span>
+            <span class="sticker sky">一看就会，一做就废？</span>
+            <span class="sticker mint">别背了，直接测</span>
+          </div>
+          <span class="pill-label">PPT / PDF / Word / TXT → 可复习的题库</span>
+          <h1 id="hero-title"><span class="headline-line">把讲义变试题，</span><br /><span class="marker">把看过变会做</span></h1>
+          <p class="hero-lead">上传课堂材料或粘贴笔记，系统自动拆出知识点、生成单选 / 填空 / 判断题，错题自动收录，每轮练习留下报告。像闯关一样，把知识一点点打下来。</p>
+          <div class="hero-actions">
+            <a class="btn btn-candy" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">免费体验</a>
+            <a class="btn btn-soft" href="#demo">先看效果演示</a>
+          </div>
+          <p class="microcopy">无需注册 · 支持 PPT / PDF / Word / TXT · 同一浏览器自动保存</p>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="产品效果预览">
+          <svg class="mascot" viewBox="0 0 220 220" role="img" aria-label="抱着书本的小柴犬吉祥物">
+            <defs>
+              <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFD19A" />
+                <stop offset="100%" stop-color="#F59B63" />
+              </linearGradient>
+              <linearGradient id="book" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8ED8F8" />
+                <stop offset="100%" stop-color="#62C4F1" />
+              </linearGradient>
+              <filter id="mascotShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#3A2E4A" flood-opacity="0.2" />
+              </filter>
+            </defs>
+            <ellipse cx="110" cy="205" rx="66" ry="10" fill="rgba(58,46,74,.12)" />
+            <g filter="url(#mascotShadow)" stroke="#3A2E4A" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M56 82 L45 34 Q44 25 53 28 L89 50 Z" fill="#F2A26B" stroke-width="4" />
+              <path d="M164 82 L175 34 Q176 25 167 28 L131 50 Z" fill="#F2A26B" stroke-width="4" />
+              <path d="M61 70 L55 43 L79 55 Z" fill="#FFD9C7" stroke-width="2.5" />
+              <path d="M159 70 L165 43 L141 55 Z" fill="#FFD9C7" stroke-width="2.5" />
+              <ellipse cx="110" cy="94" rx="68" ry="57" fill="url(#fur)" stroke-width="4" />
+              <ellipse cx="110" cy="113" rx="46" ry="34" fill="#FFF6E8" stroke-width="0" />
+              <circle cx="86" cy="93" r="7.5" fill="#3A2E4A" stroke-width="0" />
+              <circle cx="134" cy="93" r="7.5" fill="#3A2E4A" stroke-width="0" />
+              <circle cx="88" cy="90.5" r="2.4" fill="#fff" stroke-width="0" />
+              <circle cx="136" cy="90.5" r="2.4" fill="#fff" stroke-width="0" />
+              <ellipse cx="72" cy="112" rx="10" ry="6" fill="#FF9BAE" opacity="0.75" stroke-width="0" />
+              <ellipse cx="148" cy="112" rx="10" ry="6" fill="#FF9BAE" opacity="0.75" stroke-width="0" />
+              <path d="M104 111 Q110 106 116 111 Q110 119 104 111 Z" fill="#3A2E4A" stroke-width="0" />
+              <path d="M110 117 Q105 126 97 122 M110 117 Q115 126 123 122" fill="none" stroke-width="3" />
+              <ellipse cx="110" cy="164" rx="52" ry="41" fill="url(#fur)" stroke-width="4" />
+              <ellipse cx="110" cy="174" rx="30" ry="22" fill="#FFF6E8" stroke-width="0" />
+              <path d="M77 158 Q110 145 143 158 L143 190 Q110 181 77 190 Z" fill="url(#book)" stroke-width="4" />
+              <path d="M110 152 L110 185" fill="none" stroke-width="3" />
+              <path d="M87 166 L102 162 M87 174 L102 170 M118 162 L133 166 M118 170 L133 174" fill="none" stroke="#fff" stroke-width="3" />
+              <circle cx="74" cy="164" r="13" fill="#FFD9A8" stroke-width="3" />
+              <circle cx="146" cy="164" r="13" fill="#FFD9A8" stroke-width="3" />
+            </g>
+          </svg>
+          <div class="mascot-bubble">汪！讲义交给我，知识点一个都别想跑。</div>
+
+          <div class="preview-card" data-slot="live-output">
+            <div class="preview-bar">
+              <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span>功能示意</span>
+            </div>
+            <div class="preview-row">
+              <div class="preview-index">01</div>
+              <div>
+                <div class="preview-title">输入材料</div>
+                <div class="preview-text">粘贴一段课堂讲义，或上传课堂 PPT / PDF。</div>
+              </div>
+            </div>
+            <div class="preview-row">
+              <div class="preview-index">02</div>
+              <div>
+                <div class="preview-title">智能拆解</div>
+                <div class="preview-text">自动拆解知识点，归入「人工智能概论」。</div>
+                <div class="tag-row" aria-label="生成的知识点示例">
+                  <span class="mini-tag">智能的定义</span>
+                  <span class="mini-tag">人工智能术语的提出</span>
+                  <span class="mini-tag">达特茅斯会议的基本信息</span>
+                </div>
+              </div>
+            </div>
+            <div class="preview-row" data-slot="generated-question">
+              <div class="preview-index">03</div>
+              <div>
+                <div class="preview-title">生成练习</div>
+                <div class="quiz-box">
+                  <div class="quiz-question">下列关于智能范畴的说法，正确的是？</div>
+                  <div class="quiz-options">
+                    <div class="quiz-option">A. 智能只指人类的认知能力</div>
+                    <div class="quiz-option correct">B. 人工智能是智能的分支范畴</div>
+                    <div class="quiz-option">C. 智能的定义已无需再探索</div>
+                    <div class="quiz-option">D. 智能主体必须具备意识</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-note">
+            <strong>1 → 9</strong>
+            <span>份材料，变成可复习知识点</span>
+            <em>AI 替你受背书的苦</em>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>马冬梅定律</span><span>一看就会，一做就废</span><span>笔记抄到手酸</span><span>错题反复错</span><span>考前马冬梅，考后孙红雷</span>
+        <span>马冬梅定律</span><span>一看就会，一做就废</span><span>笔记抄到手酸</span><span>错题反复错</span><span>考前马冬梅，考后孙红雷</span>
+      </div>
+    </div>
+
+    <section class="section" id="problem" aria-labelledby="problem-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sticker-row">
+            <span class="sticker coral">看着全熟</span>
+            <span class="sticker sky">一做全废</span>
+          </div>
+          <h2 id="problem-title">不是你不努力，是方法有点坑</h2>
+          <p>课堂材料是线性的，记忆是点状的。把材料拆成知识点，再用题目立刻回测，你才知道哪些是真会，哪些只是“我好像见过”。</p>
+        </div>
+        <div class="problem-grid">
+          <article class="fun-card card-coral reveal">
+            <span class="card-badge">BEFORE · 看过</span>
+            <h3>材料很多，掌握感很少</h3>
+            <ul class="fun-list">
+              <li>笔记做了一整本，脑子依然空空如也</li>
+              <li>考前翻书马冬梅，考后对答案孙红雷</li>
+              <li>错题散落各处，下次遇到还是“这题我见过”</li>
+              <li>合上讲义那一刻，知识也跟着一起下班</li>
+            </ul>
+          </article>
+          <article class="fun-card card-mint reveal">
+            <span class="card-badge">AFTER · 会做</span>
+            <h3>每个知识点，都能立刻被检验</h3>
+            <ul class="fun-list">
+              <li>榨干讲义的最后一滴知识点，不用再手工“抄书”</li>
+              <li>按点出题，专治“我以为我会了”</li>
+              <li>错题自动归档，不当“失忆选手”</li>
+              <li>报告直接告诉你：下一轮该补哪一刀</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="steps-title" style="background: rgba(255,255,255,.45);">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="pill-label">HOW IT WORKS</span>
+          <h2 id="steps-title">四步，把一份材料变成一轮复习</h2>
+          <p>不需要重新整理一套笔记，也不需要手动出题。从材料到练习，路径越短，越容易坚持。</p>
+        </div>
+        <div class="steps">
+          <div class="step-card reveal"><div class="step-num">01</div><h3>导入</h3><p>上传 PPT / PDF / Word / TXT，或直接粘贴学习内容。</p></div>
+          <div class="step-card reveal"><div class="step-num">02</div><h3>拆解</h3><p>榨干讲义的最后一滴知识点，自动归类并拆成可复习的点。</p></div>
+          <div class="step-card reveal"><div class="step-num">03</div><h3>练习</h3><p>选择单选、填空、判断题，控制题量后开始答题。</p></div>
+          <div class="step-card reveal"><div class="step-num">04</div><h3>闭环</h3><p>错题归档再练，练习报告记录正确率和复习建议。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="pill-label">CORE FEATURES</span>
+          <h2 id="features-title">不是多一个笔记软件，是把笔记变成练习</h2>
+          <p>它的价值不在“存下材料”，而在让材料持续产生练习、反馈和下一次复习动作。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="fun-card feature-card wide card-sky reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h7M8 11h7"/></svg></span>
+              <h3>材料进来，知识点出来</h3>
+              <p>榨干讲义的最后一滴知识点：自动解析文字、归类学科、拆成可复习的点。知识点还能重命名、删除、批量管理。</p>
+            </div>
+            <span class="feature-proof">实测：1 份讲义 → 9 个知识点</span>
+          </article>
+          <article class="fun-card feature-card narrow card-coral reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              <h3>按知识点练，不盲刷</h3>
+              <p>今天没听懂哪一个点，就只练哪一个点。三种题型混合生成，题量由你决定。</p>
+            </div>
+          </article>
+          <article class="fun-card feature-card narrow card-mint reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+              <h3>错题自动留下来</h3>
+              <p>答错的题自动进入错题本，滚动复习直到掌握，不用再手抄错题。</p>
+            </div>
+          </article>
+          <article class="fun-card feature-card wide card-yellow reveal">
+            <div>
+              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M13 15V8M18 15v-7"/></svg></span>
+              <h3>每轮都有报告，下一次复习有方向</h3>
+              <p>练习结束后自动归档正确率、掌握情况和复习建议。无需注册，通过身份码还能恢复自己的记录。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section demo-section" id="demo" aria-labelledby="demo-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="sticker-row">
+            <span class="sticker yellow">真实界面</span>
+            <span class="sticker mint">完整闭环</span>
+          </div>
+          <h2 id="demo-title">看一次完整闭环</h2>
+          <p>以下为线上版本的真实界面截图：从材料导入、自动分类、答题反馈，到错题分区、定点重做和归档小结。</p>
+        </div>
+
+        <div class="demo-tabs" role="tablist" aria-label="效果演示">
+          <button class="demo-tab" role="tab" aria-selected="true" aria-controls="panel-compare" id="tab-compare">导入 → 答题</button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-points" id="tab-points">知识点分类</button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-wrong" id="tab-wrong">错题再练</button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report">报告复盘</button>
+        </div>
+
+        <div class="demo-panel active" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare">
+          <div class="demo-shots">
+            <figure class="demo-shot">
+              <img src="assets/home.png" alt="知识点复习助手首页：导入课堂材料，支持上传或粘贴学习内容" loading="lazy">
+              <figcaption>导入：上传 PPT / PDF / Word / TXT，或直接粘贴学习内容</figcaption>
+            </figure>
+            <figure class="demo-shot">
+              <img src="assets/quiz-correct.png" alt="答题反馈：显示回答正确、正确答案与解析" loading="lazy">
+              <figcaption>答题：提交即判对错，同时给出正确答案和解析</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="demo-panel" role="tabpanel" id="panel-points" aria-labelledby="tab-points" hidden>
+          <div class="demo-shots">
+            <figure class="demo-shot">
+              <img src="assets/topics.png" alt="知识点按学科分类分组展示，可选择单个知识点并设置题型和数量" loading="lazy">
+              <figcaption>解析后自动归类（如「人工智能概论」9 个知识点），知识点可勾选、拖拽排序</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="demo-panel" role="tabpanel" id="panel-wrong" aria-labelledby="tab-wrong" hidden>
+          <div class="demo-shots">
+            <figure class="demo-shot">
+              <img src="assets/wrongbook-grouped.png" alt="错题本按知识点分类分区，每题带有重做本题按钮" loading="lazy">
+              <figcaption>错题本按知识点分区，可单题重做或整类重做</figcaption>
+            </figure>
+            <figure class="demo-shot">
+              <img src="assets/redo.png" alt="错题本中的重做本题与重做本分类入口" loading="lazy">
+              <figcaption>滚动复习之外，新增单题和整类定点重做</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="demo-panel" role="tabpanel" id="panel-report" aria-labelledby="tab-report" hidden>
+          <div class="demo-shots">
+            <figure class="demo-shot">
+              <img src="assets/archive.png" alt="归档小结页面：显示每次练习的正确率、已掌握与未掌握知识点和复习建议" loading="lazy">
+              <figcaption>归档小结：正确率、已掌握 / 未掌握知识点与建议复习方向</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trust" aria-labelledby="trust-title">
+      <div class="container">
+        <div class="trust-grid">
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 8.2-7 9-4-.8-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <h3>无需注册</h3><p>打开即可使用，先体验再决定要不要继续。</p>
+          </div>
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <h3>常见格式</h3><p>支持 PPT、PDF、Word、TXT，也能直接粘贴。</p>
+          </div>
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            <h3>知识点可改</h3><p>自动拆解后可删除、批量管理、重命名标签。</p>
+          </div>
+          <div class="trust-card reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 3h4v4"/></svg>
+            <h3>身份码恢复</h3><p>换设备或清缓存后，可用身份码找回记录。</p>
+          </div>
+        </div>
+
+        <div class="faq-wrap" id="faq">
+          <div class="reveal">
+            <div class="sticker-row"><span class="sticker sky">FAQ</span><span class="sticker yellow">先看再说</span></div>
+            <h2 id="trust-title">先试用，再决定要不要一直用</h2>
+            <p>关于入口、格式、数据恢复和知识点准确性的几个常见问题。</p>
+          </div>
+          <div class="faq-list reveal">
+            <details><summary>需要注册账号吗？</summary><p>不需要。打开即可使用，同一浏览器会自动沿用你的材料、错题和小结。</p></details>
+            <details><summary>支持哪些材料格式？</summary><p>支持 PPT、PDF、Word、TXT，也可以直接粘贴讲义、笔记或知识点文字。</p></details>
+            <details><summary>拆出来的知识点不准确怎么办？</summary><p>知识点支持单独删除、批量管理，学科标签也可以重命名，方便按自己的复习习惯调整。</p></details>
+            <details><summary>换电脑或清了缓存怎么办？</summary><p>在「我的身份」中复制身份码，换设备后粘贴恢复即可找回原来的材料、错题和报告。</p></details>
+            <details><summary>错题会一直保留吗？</summary><p>答错的题会自动进入错题本，可用于后续滚动复习，直到掌握。</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-section" aria-labelledby="final-title">
+      <div class="container">
+        <div class="final-card reveal">
+          <div>
+            <div class="sticker-row"><span class="sticker coral">START NOW</span><span class="sticker mint">下一关</span></div>
+            <h2 id="final-title">下一次复习，从一份讲义开始</h2>
+            <p>把今天课堂上的材料交给它，你只需要专注做对那一道题。别背了，直接测吧。</p>
+          </div>
+          <div class="final-side">
+            <a class="btn btn-candy" href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">免费体验</a>
+            <span class="cta-hint">别背了，直接测吧</span>
+            <span class="microcopy">无需注册 · PPT / PDF / Word / TXT 均可导入</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-card">
+      <div class="footer-members" aria-label="小组成员：李之妍、索朗巴姆、范胤萱">
+        <span class="footer-label">小组成员：</span>
+        <span class="member-tag">李之妍</span><span class="member-sep">、</span>
+        <span class="member-tag">索朗巴姆</span><span class="member-sep">、</span>
+        <span class="member-tag">范胤萱</span>
+      </div>
+      <span class="creator-badge">⭐ 网页设计与制作：范胤萱 ⭐</span>
+      <div class="footer-bottom">
+        <span>知识点复习助手 · 把讲义变试题，把看过变会做</span>
+        <a href="https://x33c3778ss.coze.site" target="_blank" rel="noopener">打开产品</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.demo-tab'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.demo-panel'));
+
+      function activateTab(tab) {
+        tabs.forEach(function (item) {
+          var selected = item === tab;
+          item.setAttribute('aria-selected', selected ? 'true' : 'false');
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach(function (panel) {
+          var active = panel.id === tab.getAttribute('aria-controls');
+          panel.classList.toggle('active', active);
+          panel.hidden = !active;
+        });
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { activateTab(tab); });
+        tab.addEventListener('keydown', function (event) {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          var direction = event.key === 'ArrowRight' ? 1 : -1;
+          var next = tabs[(index + direction + tabs.length) % tabs.length];
+          activateTab(next);
+          next.focus();
+        });
+      });
+
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(function (node) { observer.observe(node); });
+      } else {
+        document.querySelectorAll('.reveal').forEach(function (node) { node.classList.add('in'); });
+      }
+    })();
+  </script>
+</body>
+</html>

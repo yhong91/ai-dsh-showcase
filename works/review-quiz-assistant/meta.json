@@ -1,0 +1,30 @@
+{
+  "assignment": "creative",
+  "title": "知识点复习助手",
+  "members": [
+    {
+      "name": "李之妍",
+      "role": "产品设计、开发与测试，完成应用搭建、界面美化、测试记录与仓库整理，并补充 PPT 汇报细节"
+    },
+    {
+      "name": "索朗巴姆",
+      "role": "完成课堂展示 PPT 与汇报，为产品宣传网页提供意见，参与功能调试与改进建议"
+    },
+    {
+      "name": "范胤萱",
+      "role": "主要制作产品宣传网页（结构、文案、视觉与上线），参与功能调试与改进建议"
+    }
+  ],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/lilith1006/review-quiz-assistant",
+  "date": "2026-12-28",
+  "summary": "上传课堂材料，自动分类出题、错题分区重练并生成复习报告。",
+  "consent": true,
+  "links": [
+    {
+      "label": "在线体验",
+      "url": "https://x33c3778ss.coze.site"
+    }
+  ]
+}
