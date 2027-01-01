@@ -1,0 +1,11 @@
+{
+  "assignment": "dsh",
+  "title": "大学生周计划生成器",
+  "authors": ["林欣德"],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/2233258/college-week-planner",
+  "date": "2027-01-01",
+  "summary": "读取课表、DDL、社团与账单，自动排出一份可执行的周计划。",
+  "consent": true
+}
