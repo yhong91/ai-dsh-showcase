@@ -1,0 +1,17 @@
+{
+  "assignment": "creative",
+  "level": "undergrad",
+  "type": "html",
+  "title": "升学规划顾问",
+  "members": [
+    {"name": "黄伟刚", "role": "制作升学规划路线"},
+    {"name": "沈雅轩", "role": "制作高中选科参谋"},
+    {"name": "陈欣忱", "role": "制作高考志愿填报"},
+    {"name": "尼玛央珍", "role": "界面整合，bug排查与最终汇报"}
+  ],
+  "repo": "https://github.com/HWTAC/88",
+  "date": "2026-12-30",
+  "summary": "面向高中生的升学选科与生涯路线规划AI工具，辅助选科、评估升学路径",
+  "thumbnail": "assets/cover.jpg",
+  "consent": true
+}
