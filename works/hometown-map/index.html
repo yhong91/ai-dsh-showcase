@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家乡地图 · 中国｜一张会说话的地图</title>
+<meta name="description" content="点开你的城市，写下家乡的味道、风景与风俗。六省三维场景，云端实时共享留言。">
+<style>
+:root{
+  --bg:#080f16;--bg2:#0d1822;--card:rgba(255,255,255,.045);
+  --line:rgba(150,205,225,.14);--gold:#f2c27b;--gold2:#e0a45c;
+  --text:#e8f0f4;--dim:#9db2bd;--dim2:#6f8794;
+  --serif:"Songti SC","STSong","Noto Serif SC",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* 星空背景 */
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.7),transparent),
+    radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1.5px 1.5px at 44% 32%,rgba(255,255,255,.6),transparent),
+    radial-gradient(1px 1px at 88% 46%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1px 1px at 22% 68%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1.5px 1.5px at 62% 82%,rgba(255,255,255,.45),transparent),
+    radial-gradient(1px 1px at 8% 88%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1px 1px at 92% 74%,rgba(255,255,255,.5),transparent),
+    linear-gradient(180deg,#080f16 0%,#0c1620 45%,#0a121a 100%);
+}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 22px}
+a{color:inherit;text-decoration:none}
+
+/* 顶部导航 */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:18px;letter-spacing:.12em}
+.seal{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#1a0f05;
+  background:linear-gradient(150deg,#f6d3a0,#e0a45c);box-shadow:0 6px 18px rgba(224,164,92,.28)}
+.nav-links{display:flex;gap:26px;font-size:13.5px;color:var(--dim)}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{padding:8px 16px;border:1px solid rgba(242,194,123,.5);border-radius:10px;color:var(--gold);font-size:13px}
+.nav-cta:hover{background:rgba(242,194,123,.14)}
+@media(max-width:720px){.nav-links{display:none}}
+
+/* 首屏 */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:56px 0 72px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:40px;text-align:center;padding:36px 0 56px}}
+.hero h1{font-family:var(--serif);font-size:clamp(38px,6vw,62px);line-height:1.18;letter-spacing:.06em;font-weight:600}
+.hero h1 em{font-style:normal;color:var(--gold);background:linear-gradient(120deg,#f6d3a0,#e0a45c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .lead{margin-top:18px;font-size:clamp(16px,2.2vw,19px);color:var(--dim);max-width:560px}
+@media(max-width:860px){.hero .lead{margin-left:auto;margin-right:auto}}
+.hero .sub{margin-top:8px;font-size:14px;color:var(--dim2)}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+@media(max-width:860px){.hero-actions{justify-content:center}}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:13px;font-size:15px;font-weight:600;color:#241505;
+  background:linear-gradient(135deg,#f6d3a0,#e0a45c);box-shadow:0 10px 30px rgba(224,164,92,.3);transition:.2s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(224,164,92,.42)}
+.btn-ghost{padding:14px 24px;border:1px solid var(--line);border-radius:13px;color:var(--text);font-size:15px;transition:.2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.hero-badges{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap}
+@media(max-width:860px){.hero-badges{justify-content:center}}
+.hero-badges div{font-size:12.5px;color:var(--dim2)}
+.hero-badges b{display:block;font-family:var(--serif);font-size:26px;color:var(--gold);font-weight:600;line-height:1.2}
+
+/* 二维码卡 */
+.qr-card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:26px;padding:26px;text-align:center;
+  box-shadow:0 30px 70px rgba(0,0,0,.45);backdrop-filter:blur(10px)}
+.qr-card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;
+  background:linear-gradient(140deg,rgba(242,194,123,.5),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.qr-frame{display:inline-block;padding:14px;border-radius:16px;background:#fff8e2;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.qr-frame img{width:200px;height:200px;display:block;border-radius:6px}
+.qr-card h3{font-family:var(--serif);font-size:17px;margin-top:18px;letter-spacing:.06em}
+.qr-card p{font-size:12.5px;color:var(--dim2);margin-top:6px}
+.qr-card .mini-link{margin-top:14px;font-size:11px;color:var(--dim2);word-break:break-all;line-height:1.5}
+
+/* 通用区块 */
+section{padding:66px 0;border-top:1px solid rgba(150,205,225,.08)}
+.sec-head{text-align:center;margin-bottom:42px}
+.sec-tag{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--gold);border:1px solid rgba(242,194,123,.35);border-radius:20px;padding:4px 14px;margin-bottom:14px}
+.sec-head h2{font-family:var(--serif);font-size:clamp(26px,4vw,38px);letter-spacing:.06em;font-weight:600}
+.sec-head p{color:var(--dim);margin-top:10px;font-size:15px}
+
+/* 价值卡 */
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:760px){.values{grid-template-columns:1fr}}
+.value{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;transition:.25s}
+.value:hover{transform:translateY(-4px);border-color:rgba(242,194,123,.4)}
+.value .ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(150deg,rgba(242,194,123,.22),rgba(242,194,123,.06));border:1px solid rgba(242,194,123,.3)}
+.value h3{font-family:var(--serif);font-size:19px;margin:18px 0 8px}
+.value p{color:var(--dim);font-size:14px}
+
+/* 功能区 */
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media(max-width:760px){.features{grid-template-columns:1fr}}
+.feature{display:flex;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.feature .num{font-family:var(--serif);font-size:30px;color:var(--gold2);opacity:.7;flex:0 0 auto;line-height:1}
+.feature h3{font-size:16.5px;margin-bottom:6px}
+.feature p{font-size:13.5px;color:var(--dim)}
+.provinces{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.provinces span{font-size:12px;padding:4px 11px;border-radius:8px;background:rgba(242,194,123,.1);border:1px solid rgba(242,194,123,.22);color:var(--gold)}
+
+/* 效果展示 */
+.showcase{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+@media(max-width:820px){.showcase{grid-template-columns:1fr}}
+.mock{position:relative;background:linear-gradient(160deg,#0f1d29,#0a141d);border:1px solid var(--line);
+  border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.mock-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mock-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}
+.mock-bar span{font-family:var(--serif);font-size:13px;color:var(--gold);margin-left:6px}
+.mock-map{aspect-ratio:16/10;border-radius:14px;background:
+  radial-gradient(circle at 62% 42%,rgba(224,164,92,.16),transparent 55%),
+  linear-gradient(180deg,#122431,#0c1822);
+  display:grid;place-items:center;position:relative;overflow:hidden}
+.mock-map .dots{position:absolute;inset:0;
+  background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 70% 60%,rgba(255,255,255,.25),transparent),radial-gradient(1px 1px at 45% 75%,rgba(255,255,255,.22),transparent);background-size:80px 80px}
+.mock-map b{font-family:var(--serif);font-size:22px;color:rgba(242,194,123,.85);letter-spacing:.1em;z-index:1}
+.showcase h3{font-family:var(--serif);font-size:24px;margin-bottom:14px}
+.showcase ul{list-style:none;margin-top:16px}
+.showcase li{padding:10px 0;border-bottom:1px solid rgba(150,205,225,.08);font-size:14px;color:var(--dim);display:flex;gap:10px}
+.showcase li::before{content:"✦";color:var(--gold);flex:0 0 auto}
+
+/* 设计说明 */
+.design{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:760px){.design{grid-template-columns:1fr}}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.dcard .k{font-size:12px;letter-spacing:.14em;color:var(--gold);margin-bottom:10px}
+.dcard h3{font-family:var(--serif);font-size:18px;margin-bottom:10px}
+.dcard p{font-size:13.5px;color:var(--dim)}
+.swatches{display:flex;gap:7px;margin-top:14px}
+.swatches i{width:26px;height:26px;border-radius:7px;display:block;border:1px solid rgba(255,255,255,.15)}
+
+/* 步骤 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+.step{text-align:center;padding:24px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.step .n{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:18px;color:#241505;background:linear-gradient(150deg,#f6d3a0,#e0a45c)}
+.step h4{font-size:15px;margin-bottom:6px}
+.step p{font-size:12.5px;color:var(--dim2)}
+
+/* 页脚 */
+footer{padding:44px 0 30px;border-top:1px solid rgba(150,205,225,.1);text-align:center}
+footer .seal{margin:0 auto 14px}
+.team-line{color:var(--dim2);font-size:13px;margin-top:8px}
+footer .note{margin-top:24px;font-size:12px;color:var(--dim2)}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+
+  <nav class="nav">
+    <div class="brand"><span class="seal">乡</span><span>家乡地图 · 中国</span></div>
+    <div class="nav-links">
+      <a href="#value">产品价值</a><a href="#features">主要功能</a><a href="#show">真实效果</a><a href="#design">设计说明</a>
+    </div>
+    <a class="nav-cta" href="#enter">立即体验</a>
+  </nav>
+
+  <!-- 首屏 -->
+  <div class="hero">
+    <div>
+      <h1>一张<em>会说话</em>的中国地图</h1>
+      <p class="lead">点开你的城市，写下家乡的味道、风景与风俗。所有人的留言实时共享，彼此可见。</p>
+      <p class="sub">六省三维场景 · 语音留言 · 云端实时同步 · 扫码即用</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://hometown-map.app.workbuddy.host/?sharecode=HBY6YTRS7U" target="_blank" rel="noopener">打开作品 →</a>
+        <a class="btn-ghost" href="#enter">扫码加入</a>
+      </div>
+      <div class="hero-badges">
+        <div><b>6</b>省份 3D 场景</div>
+        <div><b>3s</b>实时同步</div>
+        <div><b>1</b>个文件免安装</div>
+      </div>
+    </div>
+    <div class="qr-card">
+      <div class="qr-frame"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAnwAAAJ8AQMAAABeI+4VAAAABlBMVEVKMgj/+OI5CI/AAAADpElEQVR42u2dQW7kMAwEif2A/v9L/UC7k3jEbsoL5DCAiaCMHGYcuy5Bp0mKomJ99poBECBAgAABAgQIECBAgAAB/hpg7Gus1498/ffM/vD9yvf1eqs8+frtn/jwBRAgwB9dl5bH2h8u2YpyVc754ozyIloGCLCDlrcpvwT7lnMa7pd3Xw4+0tPtRbQMEGAnLVsIPVLCl/mqZQ+0DBBgYy3XsNni6nwy0DJAgL3z5cgceZtvptIaZpMvAwTYTcv7elvzT3/kRbQMEODjWi4LVWdefBOH3y6QoWWAAB/X8jyqW7vAtZ33re6bRSt8GSDAHlouHq3+mxn0Xo1SsRNjAwTYR8vTF6Fm6J1d74q4ue+LzvxRAAJ8Usu6FKVGvAvU+TVqgE2MDRBgOy17o1fWtyWJ3neKX6NlgAC75cum0xBrltbNrHVLAxhaBgiwRb68G7DvJGyB9DITdw5/FIAAH9ayLhnvKDrlPKPWt5f1gOHLAAG2yJcjTVY3TdRFZ+kbsVIYWgYIsI+Wh2ymGKuG2WVBefieR2JsgACbxNilhCWGmzbtbdildQRfBgiwSb5sq07DNyz7/qn99WZsEVoGCPBxX15101OUoV6eI9vDkxgbIMBGvny/T3mGLTfPY7mKXhGAANto+Yqrh88F0g8SVKvkS5UMLQME2MiX4z+rzJJBq37RMkCAjXx51O7r7cJ1jq6uWOl98mWAAJv48lrnWrN1jxyKrgvTaBkgwAa+nHbso4Hq7mYfH1T/FaBlgAAbaLlOAVr3Y/pssu7wgSRoGSDAJvnyOQXIa9dlRHZm1mgZIMAmWvYpXlnmGsekoGOTFFoGCLCJlk2bPmZTU2MrcWsLN/3YAAE28eWoexvtbFZ9/jjJAi0DBNgqxs4UWO4UpW85p1OHndyKlgECfDjGPofba/l62I7IDMWXzRtBywABdsmXpTStS1Tn3Ox6oiuz+wACbOPL5r9R611ln1Qd3EevCECAbfLlUpTWnYzXoy7q2tWJlgECbBNj63SgCJNtaRQp1Wzq2AABdvHlfZ3VrSNfthF/5fxWtAwQ4OMxdmkAm9Z3XYfen+dZoGWAAHto+UqBdRzBPltZEuQy368oHS0DBNhHy9d9GcupmyLtrIrwzctoGSDAZr5cdk6pKdtI/PCTLNAyQIDd8mXNi33wpjaQ3FxoGSDAZ7UcYcmvD/vSalg90sKbwdAyQIDPavlj1wQIECBAgAABAgQIECBAgAB/AfAvKqzZ1DBueWYAAAAASUVORK5CYII=" alt="家乡地图二维码"></div>
+      <h3>扫码进入家乡地图</h3>
+      <p>手机扫一扫，立刻加入这张会说话的地图</p>
+      <div class="mini-link">hometown-map.app.workbuddy.host/?sharecode=HBY6YTRS7U</div>
+    </div>
+  </div>
+
+  <!-- 产品价值 -->
+  <section id="value">
+    <div class="sec-head">
+      <span class="sec-tag">产品价值</span>
+      <h2>让家乡记忆，有处可去</h2>
+      <p>把散落在聊天记录里的只言片语，沉淀成一张属于大家的地图</p>
+    </div>
+    <div class="values">
+      <div class="value"><div class="ico">🏠</div><h3>留住乡音</h3><p>把家乡的味道、风景与风俗钉在地图上，不再被刷屏冲散，随时可以回来看看。</p></div>
+      <div class="value"><div class="ico">🗺️</div><h3>连接彼此</h3><p>一座城市，一群人的共同记忆。看到别人家乡的故事，也分享自己的。</p></div>
+      <div class="value"><div class="ico">🎙️</div><h3>有温度的留言</h3><p>除了文字还能留下语音，让乡音、笑声和方言都成为家乡的一部分。</p></div>
+    </div>
+  </section>
+
+  <!-- 功能亮点 -->
+  <section id="features">
+    <div class="sec-head"><span class="sec-tag">主要功能</span><h2>一张地图，六座立体家乡</h2><p>从地图探索到三维场景，从文字留言到实时共享</p></div>
+    <div class="features">
+      <div class="feature"><div class="num">01</div><div><h3>中国地图 · 城市探索</h3><p>省份到城市两级视图，搜索、城市索引、随机漫游三种方式找到任意一座城市，点开即可留言。</p></div></div>
+      <div class="feature"><div class="num">02</div><div><h3>六省三维微缩场景</h3><p>每个省份一个可交互的 3D 世界，模型与贴图完整内嵌，手机也能流畅打开。</p><div class="provinces"><span>山东 · 山海古城</span><span>河北 · 街角</span><span>新疆 · 微缩地标</span><span>西藏 · 高原</span><span>浙江 · 江南</span><span>福建 · 山海</span></div></div></div>
+      <div class="feature"><div class="num">03</div><div><h3>云端实时共享</h3><p>所有人读写同一份数据，留言约 3 秒内互相可见；原子写入保证多人同时留言不丢失。</p></div></div>
+      <div class="feature"><div class="num">04</div><div><h3>家园 · 好友 · 群</h3><p>注册昵称、加好友、建群，还有容纳所有留言的公共「家园」，新消息铃铛及时提醒。</p></div></div>
+      <div class="feature"><div class="num">05</div><div><h3>语音评论与个性主题</h3><p>录音随留言一起保存；星空、晴空、下雨、下雪四种背景随心切换。</p></div></div>
+      <div class="feature"><div class="num">06</div><div><h3>手帐、贴纸与音效</h3><p>复古书脊风格的手帐书架、纯图案贴纸，以及三段精心挑选的交互音效。</p></div></div>
+    </div>
+  </section>
+
+  <!-- 真实效果 -->
+  <section id="show">
+    <div class="sec-head"><span class="sec-tag">真实效果</span><h2>打开即见，所见即所得</h2></div>
+    <div class="showcase">
+      <div class="mock">
+        <div class="mock-bar"><i></i><i></i><i></i><span>家乡地图 · 中国</span></div>
+        <div class="mock-map"><div class="dots"></div><b>点开城市 · 写下家乡</b></div>
+      </div>
+      <div>
+        <h3>扫码即用，无需安装</h3>
+        <ul>
+          <li>手机浏览器扫码即可打开，单个文件、离线也能看地图和三维场景</li>
+          <li>留言、语音、点赞实时同步，同学之间彼此可见</li>
+          <li>六省三维场景一次内嵌，切换流畅、不依赖外部网络资源</li>
+          <li>顶栏可水平滑动，小屏幕也能触达全部功能</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 设计说明 -->
+  <section id="design">
+    <div class="sec-head"><span class="sec-tag">设计说明</span><h2>布局 · 视觉 · 体验</h2><p>小组在页面设计上的思考与取舍</p></div>
+    <div class="design">
+      <div class="dcard"><div class="k">页面布局</div><h3>移动优先，层级清晰</h3><p>以手机竖屏为主要场景，顶栏可横向滑动；地图为视觉中心，留言抽屉、"家园"入口与统计分列两侧，触手可及。</p></div>
+      <div class="dcard"><div class="k">视觉风格</div><h3>暖色中国风 × 星空夜景</h3><p>以深蓝夜空为底、暖金为主色，衬以宋体标题与印章元素；手帐采用复古书脊造型，贴纸只留图案不喧宾夺主。<div class="swatches"><i style="background:#080f16"></i><i style="background:#0d1822"></i><i style="background:#f2c27b"></i><i style="background:#e0a45c"></i><i style="background:#fff8e2"></i></div></p></div>
+      <div class="dcard"><div class="k">用户体验</div><h3>零门槛，重反馈</h3><p>免安装、扫码即用；点击音实时合成零延迟，新消息铃铛红点提示；三维场景与留言进度都有明确视觉反馈，降低学习成本。</p></div>
+    </div>
+  </section>
+
+  <!-- 使用入口 -->
+  <section id="enter">
+    <div class="sec-head"><span class="sec-tag">使用入口</span><h2>四步，开始你的家乡地图</h2></div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h4>扫码 / 打开</h4><p>扫描二维码或打开链接</p></div>
+      <div class="step"><div class="n">2</div><h4>填写昵称</h4><p>让大家认识你的留言</p></div>
+      <div class="step"><div class="n">3</div><h4>找到城市</h4><p>搜索或点击自己的家乡</p></div>
+      <div class="step"><div class="n">4</div><h4>留下留言</h4><p>文字或语音，即刻同步</p></div>
+    </div>
+    <div style="text-align:center;margin-top:36px">
+      <a class="btn-primary" href="https://hometown-map.app.workbuddy.host/?sharecode=HBY6YTRS7U" target="_blank" rel="noopener">立即打开家乡地图 →</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="seal">乡</div>
+    <div style="font-family:var(--serif);font-size:18px;letter-spacing:.1em">家乡地图 · 中国</div>
+    <div class="team-line">林如芸 · 陈冠宏 · 许悦 · 叶天</div>
+    <div class="note">单文件网页应用 · 六省三维场景 · 云端实时共享留言</div>
+  </footer>
+
+</div>
+</body>
+</html>
