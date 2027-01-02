@@ -1,0 +1,12 @@
+{
+  "assignment": "dsh",
+  "title": "词卡 WordCards",
+  "authors": ["邱俊树"],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/boinexdoor/dsh-wordcards",
+  "date": "2026-12-10",
+  "summary": "在 DSH 侧栏背单词：翻卡复习、右键收录，确认后再进词库。",
+  "consent": true,
+  "tags": ["DSH 插件", "英语单词", "间隔复习", "右键收录"]
+}
