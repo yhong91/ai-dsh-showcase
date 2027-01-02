@@ -26,6 +26,7 @@
     }
   ],
   "repo": "https://github.com/HRc-create/Subject-Galgame",
+  "thumbnail": "assets/cover.webp",
   "date": "2026-12-28",
   "summary": "把高中六门学科拟人化为六位搭档，用剧情、答题、错题订正和 AI 变式题陪伴复习。",
   "consent": true
