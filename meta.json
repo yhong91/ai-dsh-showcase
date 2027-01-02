@@ -1,0 +1,16 @@
+{
+  "assignment": "creative",
+  "title": "专注锚 FocusAnchor",
+  "members": [
+    {"name": "邱俊树", "role": "功能实现、调试、打包"},
+    {"name": "庄美鑫", "role": "产品形态、交互点子"},
+    {"name": "戴婧怡", "role": "角色形象、界面视觉"},
+    {"name": "李昕怡", "role": "需求梳理、展示与文案"}
+  ],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/boinexdoor/FocusAnchor",
+  "date": "2026-12-10",
+  "summary": "桌面上的小猫：定时看屏、克制提醒，还能从聊天里提取待办。",
+  "consent": true
+}
